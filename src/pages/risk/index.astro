@@ -1,0 +1,195 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import airports from '../../data/airports.json';
+import { SITE } from '../../lib/site';
+import { buildWebPageSchema, buildFaqSchema } from '../../lib/seo';
+
+const pageTitle = '机场风险与避坑指南：预付费风险、退款政策、服务条款与安全核查｜飞机场2027';
+const pageDesc =
+  '全面梳理网络机场购买与使用中的常见风险：长周期预付跑路风险、不限时流量包误区、退款政策缺失、多源报价冲突、订阅链接泄露防范及34家品牌风险核对清单。';
+
+const conflictBrands = airports.filter((a) => a.highlights.conflictPlanCount > 0);
+
+const riskFaqs = [
+  {
+    question: '为什么不建议新用户直接购买两年付、三年付或大额不限时套餐？',
+    answer:
+      '绝大多数网络机场并未公开经审计的企业主体登记、财务报表或第三方资金托管机制。一旦服务商发生上游线路中断、域名变更失联或停止运营，长周期预付款往往难以追回。控制在月付或季付范围内是最有效的资金风控手段。',
+  },
+  {
+    question: '访问品牌推广入口时显示「线路检测」页面，是不是代表该机场已经停运跑路？',
+    answer:
+      '不能仅凭根域名返回前端线路检测页就断定停运或正常运营。许多面板采用前端动态路由校验或分流跳转机制，但也意味着外部无法直接抓取公开结算表。付款前务必确认跳转后登录面板的品牌名称、客服工单是否正常响应。',
+  },
+  {
+    question: '把自己的订阅链接发给网友帮忙排查故障有风险吗？',
+    answer:
+      '风险极高。机场订阅链接内含账户唯一鉴权 Token，任何拿到该 URL 的人都可以直接导入客户端消耗你的全部流量，甚至触发服务商「异常多 IP 共享封号」规则。截图求助时必须遮挡订阅地址与连接密码；一旦泄露应立即在后台重置订阅链接。',
+  },
+];
+
+const schemas = [
+  buildWebPageSchema({
+    title: pageTitle,
+    description: pageDesc,
+    url: '/risk/',
+    datePublished: SITE.sitePublishedAt,
+    dateModified: SITE.dataUpdatedAt,
+  }),
+  buildFaqSchema(riskFaqs),
+];
+---
+
+<PortalLayout
+  title={pageTitle}
+  description={pageDesc}
+  canonicalPath="/risk/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '风险专区', url: '/risk/' },
+  ]}
+  schemas={schemas}
+>
+  <section class="portal-box">
+    <span class="portal-kicker">消费者风险教育与证据核查 · 理性评估预付费服务</span>
+    <h1>网络机场风险与避坑专区：退款条款、预付风险与核查清单</h1>
+    <p>
+      在付费网络代理订阅行业（俗称「机场」），信息不对称是导致用户资金损失和售后纠纷的主要原因。本专区基于 34 份品牌档案的第 25 章（退款政策）与第 31 章（风险评估），系统汇总六大高频消费陷阱与核查方法。
+    </p>
+  </section>
+
+  <!-- 六大高频风险 -->
+  <section class="portal-box">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>一、购买网络机场必须警惕的六类核心风险</h2>
+      <a href="/articles/airport-buying-checklist/">阅读：购买前检查清单 →</a>
+    </div>
+    <div class="grid-2">
+      <div class="portal-card">
+        <div>
+          <h3 class="card-title">1. 长周期预付与持续经营不确定性</h3>
+          <p class="text-muted" style="margin-top: 6px;">
+            年付、两年付虽然在数学上降低了折合月均单价，但将未来 12–36 个月的履约风险全部转移给了买方。34 份档案均未取得可公开核验的工商主体登记文件，切忌盲目大额囤货。
+          </p>
+        </div>
+      </div>
+      <div class="portal-card">
+        <div>
+          <h3 class="card-title">2. 「不限时套餐」被误解为「永久可用」</h3>
+          <p class="text-muted" style="margin-top: 6px;">
+            「不限时流量包」仅指在服务商正常存续且账号未被清理的前提下不按月清零流量，绝不代表永久经营承诺或无限期兜底协议。部分品牌还存在长期未登录清理规则，下单前须看清条款。
+          </p>
+        </div>
+      </div>
+      <div class="portal-card">
+        <div>
+          <h3 class="card-title">3. 退款政策缺失或严格扣费限制</h3>
+          <p class="text-muted" style="margin-top: 6px;">
+            部分品牌公开资料明确标注「虚拟商品拒绝退款」，另有多数品牌未公开完整书面退款细则，或要求按原价扣除已用流量及支付通道手续费。未确认条款前一律按「不可无理由退货」控制首单金额。
+          </p>
+        </div>
+      </div>
+      <div class="portal-card">
+        <div>
+          <h3 class="card-title">4. 年付小包的流量刷新周期歧义</h3>
+          <p class="text-muted" style="margin-top: 6px;">
+            历史资料中部分 ¥96–¥109 年付轻量档（如 60GB 或 70GB）在不同第三方页面分别被记作「每 30 天刷新」和「全年一次性总量」。下单前务必核对商品详情页的刷新文字说明。
+          </p>
+        </div>
+      </div>
+      <div class="portal-card">
+        <div>
+          <h3 class="card-title">5. 第三方客户端与订阅权限门槛</h3>
+          <p class="text-muted" style="margin-top: 6px;">
+            并非所有机场都默认向所有档位开放通用 Clash / V2Ray 订阅链接。例如部分服务以官方自有客户端为主入口，第三方订阅条件须提前向官方客服核实，避免买后发现无法导入路由器或常用软件。
+          </p>
+        </div>
+      </div>
+      <div class="portal-card">
+        <div>
+          <h3 class="card-title">6. 账号凭证泄露与隐私边界误判</h3>
+          <p class="text-muted" style="margin-top: 6px;">
+            机场节点服务端天然具备转发层连接元数据可见性，未经独立第三方安全审计前不得轻信所谓「绝对匿名」宣传。务必使用独立注册邮箱与强密码，并确保访问网站全程启用 HTTPS 端到端加密。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 存在历史报价/口径冲突的品牌透明公示 -->
+  <section class="portal-box">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>二、档案中存在多来源价格或容量差异的品牌记录（共 {conflictBrands.length} 家）</h2>
+      <span class="tag tag-warn">透明披露 · 不隐藏版本差异</span>
+    </div>
+    <p>
+      在交叉比对 2026 年 10 月与 11 月公开资料时，以下品牌的部分套餐存在不同报价或容量记录（例如旧记录与新记录并存、年付轻量包刷新周期表述不一、一次性包总容量版本不同）。本站全部如实保留并标记，提醒用户在结算页逐字核实：
+    </p>
+    <div class="table-scroll">
+      <table class="portal-table">
+        <thead>
+          <tr>
+            <th>归档号</th>
+            <th>品牌名称</th>
+            <th>差异条目数量</th>
+            <th>涉及差异的套餐名称示例</th>
+            <th>退款与条款状态摘要</th>
+            <th>核对详情</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            conflictBrands.map((b) => {
+              const cNames = b.plans
+                .filter((p) => p.hasConflict)
+                .map((p) => `${p.name}（${p.cycle}）`)
+                .slice(0, 3)
+                .join('、');
+              return (
+                <tr>
+                  <td>#{b.orderCode}</td>
+                  <td><a href={b.url}><strong>{b.brandName}</strong></a></td>
+                  <td>{b.highlights.conflictPlanCount} 条</td>
+                  <td>{cNames}</td>
+                  <td>需通过客服渠道及提交工单汇报退款事宜，并与服务商价格保证核实通过</td>
+                  <td><a href={`${b.url}#pricing-table`}>查看价格表</a></td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 34家全部风险核对导航 -->
+  <section class="portal-box">
+    <div class="portal-section-head">
+      <h2>三、下单前五分钟自查步骤</h2>
+      <a href="/guide/account-security/">阅读：机场账户安全指南 →</a>
+    </div>
+    <ol>
+      <li><strong>核对域名与品牌：</strong>点击推广入口跳转后，确认登录/注册页面显示的品牌名称与目标品牌一致，留意是否存在面板别名说明（例如闪电云历史面板别名记录为闪电鼠）。</li>
+      <li><strong>优先选用一次性别名邮箱：</strong>不要使用绑定重要银行卡或办公系统的主邮箱密码直接复用注册。</li>
+      <li><strong>截图保存商品详情页：</strong>付款前截取包含「套餐周期、每月或总流量、设备限制、倍率说明、退款规则」的订单确认画面。</li>
+      <li><strong>核对实付金额与手续费：</strong>部分第三方支付通道会加收 1%–5% 通道费，优惠码输入后必须点击验证查看实扣金额是否生效。</li>
+      <li><strong>首月完成高峰期压测：</strong>在首月到期前记录晚间 20:00–23:00 的实际表现，不要因折扣冲动续费多年套餐。</li>
+    </ol>
+  </section>
+
+  <section class="portal-box">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>四、风险防范常见问题</h2>
+    </div>
+    <div class="faq-list">
+      {
+        riskFaqs.map((f) => (
+          <div class="faq-item">
+            <div class="faq-q">问：{f.question}</div>
+            <div class="faq-a">答：{f.answer}</div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</PortalLayout>

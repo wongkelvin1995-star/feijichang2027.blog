@@ -1,0 +1,387 @@
+---
+import {
+  LINGDONGYUN_LATENCY_REPORT,
+  LINGDONGYUN_NODES_60,
+  LINGDONGYUN_SPEED_TESTS,
+  LINGDONGYUN_EVIDENCE_IMAGES,
+} from '../data/lingdongyun-latency';
+
+const report = LINGDONGYUN_LATENCY_REPORT;
+const nodes = LINGDONGYUN_NODES_60;
+const speeds = LINGDONGYUN_SPEED_TESTS;
+const images = LINGDONGYUN_EVIDENCE_IMAGES;
+
+// 测速最大值用于计算 CSS 柱状图宽度
+const maxDownload = Math.max(...speeds.map((s) => s.downloadMbps), 20);
+const maxUpload = Math.max(...speeds.map((s) => s.uploadMbps), 25);
+const maxLatency = Math.max(...speeds.map((s) => s.latencyMs), 150);
+const maxJitter = Math.max(...speeds.map((s) => s.jitterMs), 30);
+---
+
+<section class="portal-box" id="node-latency-report" style="border: 2px solid var(--accent-crimson);">
+  <div class="portal-section-head portal-section-head-crimson">
+    <h2>灵动云全球节点测试与网络性能报告</h2>
+    <span class="tag tag-accent">档案编号：{report.archiveCode}</span>
+  </div>
+
+  <div class="industry-clarification" style="margin-bottom: 20px;">
+    <strong>实测档案来源与性质说明：</strong>本报告基于 <strong>{report.recordDate}</strong> 灵动云官方客户端历史显示延迟及 <strong>2026-10-28 / 2026-10-31</strong> 站长中国联通宽带环境下的 Cloudflare 网页测速历史记录整理。<strong style="color: var(--accent-crimson);">本报告所列数据属于历史快照，不能描述为当前实时状态、独立第三方长期监测或网络稳定性保底。</strong>
+  </div>
+
+  <!-- 1. 四项核心指标卡片 -->
+  <div class="kv-grid" style="margin-bottom: 24px;">
+    <div class="kv-item" style="border-left: 4px solid var(--accent-crimson);">
+      <span class="kv-label">记录节点总数</span>
+      <span class="kv-value" style="font-size: 1.5rem; color: var(--accent-crimson); font-weight: 700;">
+        {report.totalNodes} <small style="font-size: 0.85rem; font-weight: normal; color: var(--text-secondary);">个节点</small>
+      </span>
+      <span class="text-muted" style="font-size: 0.78rem;">覆盖 5 个核心服务地区</span>
+    </div>
+    <div class="kv-item" style="border-left: 4px solid #2e7d32;">
+      <span class="kv-label">最低客户端显示延迟</span>
+      <span class="kv-value" style="font-size: 1.5rem; color: #2e7d32; font-weight: 700;">
+        {report.minLatency} <small style="font-size: 0.85rem; font-weight: normal; color: var(--text-secondary);">ms</small>
+      </span>
+      <span class="text-muted" style="font-size: 0.78rem;">新加坡 IEPL 节点记录</span>
+    </div>
+    <div class="kv-item" style="border-left: 4px solid #c77700;">
+      <span class="kv-label">平均客户端显示延迟</span>
+      <span class="kv-value" style="font-size: 1.5rem; color: #c77700; font-weight: 700;">
+        {report.avgLatency} <small style="font-size: 0.85rem; font-weight: normal; color: var(--text-secondary);">ms</small>
+      </span>
+      <span class="text-muted" style="font-size: 0.78rem;">60 个节点加权数学平均</span>
+    </div>
+    <div class="kv-item" style="border-left: 4px solid #555;">
+      <span class="kv-label">最高客户端显示延迟</span>
+      <span class="kv-value" style="font-size: 1.5rem; color: #555; font-weight: 700;">
+        {report.maxLatency} <small style="font-size: 0.85rem; font-weight: normal; color: var(--text-secondary);">ms</small>
+      </span>
+      <span class="text-muted" style="font-size: 0.78rem;">美国 BGP/IEPL 远端节点</span>
+    </div>
+  </div>
+
+  <!-- 2. 全球地区节点分布与延迟统计表 -->
+  <h3 style="margin-top: 24px; margin-bottom: 12px;">一、全球 5 大地区节点分布与延迟统计概览</h3>
+  <p class="text-muted" style="font-size: 0.9rem;">
+    统计日期：2026-11-29 · 来源：灵动云官方客户端测试记录 · 计费倍率：全节点 1.0x（无高倍率扣费）
+  </p>
+  <div class="table-scroll">
+    <table class="portal-table">
+      <thead>
+        <tr>
+          <th>地区名称</th>
+          <th style="text-align: right;">节点数量</th>
+          <th style="text-align: right;">最低显示延迟</th>
+          <th style="text-align: right;">最高显示延迟</th>
+          <th style="text-align: right;">平均显示延迟</th>
+          <th>主要线路与特性</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          report.regionStats.map((item) => (
+            <tr>
+              <td><strong>{item.region}</strong></td>
+              <td style="text-align: right;">{item.count}</td>
+              <td style="text-align: right; color: #2e7d32; font-weight: 600;">{item.minLatency} ms</td>
+              <td style="text-align: right; color: #c62828;">{item.maxLatency} ms</td>
+              <td style="text-align: right; font-weight: 700; color: var(--accent-crimson);">{item.avgLatency} ms</td>
+              <td style="font-size: 0.85rem;">
+                {item.region === '香港' && 'BGP入口优化 + IEPL专线 + 穿云IPLC'}
+                {item.region === '新加坡' && 'IEPL优化线路，东南亚与AI交互低延迟'}
+                {item.region === '台湾' && 'IEPL专线 + 穿云IPLC，流媒体解锁支持'}
+                {item.region === '日本' && 'IEPL专线 + 穿云IPLC，亚太影音与游戏备选'}
+                {item.region === '美国' && 'BGP优化 + IEPL专线，北美跨洋长途路由'}
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 3. 历史宽带速度测试与对比图表 -->
+  <h3 style="margin-top: 32px; margin-bottom: 12px;">二、历史中国联通宽带测速对比（下载/上传/延迟/抖动）</h3>
+  <p class="text-muted" style="font-size: 0.9rem;">
+    测试环境：中国联通家庭宽带 · 电脑浏览器端 Cloudflare 网页测速 · 严格区分于客户端空载延迟，反映实际网络环境下的单次传输性能：
+  </p>
+
+  <div class="grid-2" style="margin-top: 16px;">
+    <!-- 下载与上传对比图 -->
+    <div style="background: var(--bg-alt); padding: 16px; border: 1px solid var(--border-color);">
+      <h4 style="margin-top: 0; font-size: 0.95rem; color: var(--accent-crimson);">
+        📊 历史下载与上传吞吐量对比 (Mbps)
+      </h4>
+      <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 12px;">
+        {
+          speeds.map((s) => (
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px;">
+                <span><strong>{s.region}</strong> ({s.date})</span>
+                <span>下: <strong>{s.downloadMbps}</strong> Mbps / 上: <strong>{s.uploadMbps}</strong> Mbps</span>
+              </div>
+              <div style="background: #e0e0e0; height: 10px; border-radius: 4px; overflow: hidden; display: flex;">
+                <div
+                  style={`background: var(--accent-crimson); width: ${(s.downloadMbps / maxDownload) * 100}%;`}
+                  title={`下载: ${s.downloadMbps} Mbps`}
+                />
+              </div>
+              <div style="background: #e0e0e0; height: 6px; border-radius: 3px; overflow: hidden; margin-top: 3px;">
+                <div
+                  style={`background: #1976d2; width: ${(s.uploadMbps / maxUpload) * 100}%;`}
+                  title={`上传: ${s.uploadMbps} Mbps`}
+                />
+              </div>
+            </div>
+          ))
+        }
+      </div>
+      <div style="display: flex; gap: 16px; margin-top: 12px; font-size: 0.75rem; color: var(--text-secondary);">
+        <span><span style="display:inline-block;width:10px;height:10px;background:var(--accent-crimson);vertical-align:middle;margin-right:4px;"></span>下载速度</span>
+        <span><span style="display:inline-block;width:10px;height:6px;background:#1976d2;vertical-align:middle;margin-right:4px;"></span>上传速度</span>
+      </div>
+    </div>
+
+    <!-- 延迟与抖动对比图 -->
+    <div style="background: var(--bg-alt); padding: 16px; border: 1px solid var(--border-color);">
+      <h4 style="margin-top: 0; font-size: 0.95rem; color: var(--accent-crimson);">
+        ⚡ 历史空载延迟与抖动波动对比 (ms)
+      </h4>
+      <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 12px;">
+        {
+          speeds.map((s) => (
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px;">
+                <span><strong>{s.region}</strong> ({s.date})</span>
+                <span>延迟: <strong>{s.latencyMs}</strong> ms / 抖动: <strong>{s.jitterMs}</strong> ms</span>
+              </div>
+              <div style="background: #e0e0e0; height: 10px; border-radius: 4px; overflow: hidden;">
+                <div
+                  style={`background: #f57c00; width: ${(s.latencyMs / maxLatency) * 100}%;`}
+                  title={`延迟: ${s.latencyMs} ms`}
+                />
+              </div>
+              <div style="background: #e0e0e0; height: 6px; border-radius: 3px; overflow: hidden; margin-top: 3px;">
+                <div
+                  style={`background: #7b1fa2; width: ${(s.jitterMs / maxJitter) * 100}%;`}
+                  title={`抖动: ${s.jitterMs} ms`}
+                />
+              </div>
+            </div>
+          ))
+        }
+      </div>
+      <div style="display: flex; gap: 16px; margin-top: 12px; font-size: 0.75rem; color: var(--text-secondary);">
+        <span><span style="display:inline-block;width:10px;height:10px;background:#f57c00;vertical-align:middle;margin-right:4px;"></span>空载延迟 (ms)</span>
+        <span><span style="display:inline-block;width:10px;height:6px;background:#7b1fa2;vertical-align:middle;margin-right:4px;"></span>网络抖动 (ms)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-scroll" style="margin-top: 14px;">
+    <table class="portal-table">
+      <thead>
+        <tr>
+          <th>测试节点地区</th>
+          <th>测试日期</th>
+          <th style="text-align: right;">下载速度 (Mbps)</th>
+          <th style="text-align: right;">上传速度 (Mbps)</th>
+          <th style="text-align: right;">空载延迟 (ms)</th>
+          <th style="text-align: right;">网络抖动 (ms)</th>
+          <th>测试工具与网络环境</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          speeds.map((s) => (
+            <tr>
+              <td><strong>{s.region}</strong></td>
+              <td>{s.date}</td>
+              <td style="text-align: right; font-weight: 600;">{s.downloadMbps}</td>
+              <td style="text-align: right;">{s.uploadMbps}</td>
+              <td style="text-align: right; color: var(--accent-crimson); font-weight: 600;">{s.latencyMs}</td>
+              <td style="text-align: right;">{s.jitterMs}</td>
+              <td style="font-size: 0.825rem; color: var(--text-secondary);">{s.environment}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 4. 全部 60 个节点详情可展开筛选表格 -->
+  <h3 style="margin-top: 32px; margin-bottom: 12px;">三、全部 60 个节点历史显示延迟明细</h3>
+  <p class="text-muted" style="font-size: 0.9rem;">
+    支持按地区即时筛选（全部、香港、日本、台湾、新加坡、美国）与按延迟升序/降序排列。所有数据源自 2026-11-29 官方客户端快照：
+  </p>
+
+  <div class="filter-bar" style="margin-top: 12px; margin-bottom: 12px;">
+    <label for="ldy-region-filter" style="font-weight: 600;">地区筛选：</label>
+    <select id="ldy-region-filter" class="filter-select" aria-label="按地区筛选灵动云节点">
+      <option value="all">全部节点 (60)</option>
+      <option value="香港">香港节点 (20)</option>
+      <option value="新加坡">新加坡节点 (10)</option>
+      <option value="台湾">台湾节点 (10)</option>
+      <option value="日本">日本节点 (10)</option>
+      <option value="美国">美国节点 (10)</option>
+    </select>
+
+    <label for="ldy-sort-filter" style="font-weight: 600; margin-left: 8px;">延迟排序：</label>
+    <select id="ldy-sort-filter" class="filter-select" aria-label="按延迟排序">
+      <option value="asc">按延迟升序 (低 → 高)</option>
+      <option value="desc">按延迟降序 (高 → 低)</option>
+      <option value="default">默认编号顺序</option>
+    </select>
+
+    <span id="ldy-node-count" class="text-muted" style="margin-left: auto;">当前显示 60 / 60 个节点</span>
+  </div>
+
+  <details style="margin-top: 8px; border: 1px solid var(--border-color); background: var(--bg-alt); padding: 8px 12px;" open>
+    <summary style="font-weight: 600; cursor: pointer; color: var(--accent-crimson); padding: 4px 0;">
+      ▼ 点击收起 / 展开全部 60 个节点历史延迟完整表格
+    </summary>
+    <div class="table-scroll" style="margin-top: 10px; max-height: 480px; overflow-y: auto;">
+      <table class="portal-table" id="ldy-nodes-table">
+        <thead>
+          <tr>
+            <th>序号</th>
+            <th>节点名称</th>
+            <th>地区</th>
+            <th style="text-align: right;">客户端历史延迟</th>
+            <th>测试日期</th>
+            <th>数据来源</th>
+            <th>线路属性</th>
+          </tr>
+        </thead>
+        <tbody id="ldy-nodes-tbody">
+          {
+            nodes.map((node, index) => (
+              <tr data-region={node.region} data-latency={node.latency} data-index={index}>
+                <td style="color: var(--text-secondary); font-size: 0.85rem;">{index + 1}</td>
+                <td><strong>{node.name}</strong></td>
+                <td>
+                  <span class="tag">{node.region}</span>
+                </td>
+                <td style="text-align: right; font-weight: 700; color: node.latency <= 30 ? '#2e7d32' : (node.latency <= 60 ? '#c77700' : '#c62828');">
+                  {node.latency} ms
+                </td>
+                <td>{node.date}</td>
+                <td style="font-size: 0.85rem; color: var(--text-secondary);">{node.source}</td>
+                <td style="font-size: 0.85rem;">
+                  {node.name.includes('IPLC') ? '穿云IPLC专线' : (node.name.includes('IEPL') ? 'IEPL优化内网' : 'BGP智能多线')}
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <!-- 5. 原始测速图片档案区 -->
+  <h3 style="margin-top: 32px; margin-bottom: 12px;">四、原始测速图片与性能报告档案</h3>
+  <p class="text-muted" style="font-size: 0.9rem;">
+    以下为灵动云真实历史测速截图、流媒体解锁检测图及网络分析报告。敏感 IP 地址、完整账户与订阅信息已严格遮盖脱敏，真实测速结果均未做任何篡改修改：
+  </p>
+
+  <div class="grid-2" style="margin-top: 16px;">
+    {
+      images.map((img) => (
+        <figure class="portal-card" style="margin: 0; padding: 12px;">
+          <div style="overflow: hidden; background: #000; border-radius: 4px; text-align: center;">
+            <a href={img.src} target="_blank" rel="noopener noreferrer" title="点击查看原图 (新窗口高清预览)">
+              <img
+                src={img.src}
+                alt={img.alt}
+                loading="lazy"
+                decoding="async"
+                style="max-width: 100%; height: auto; display: block; margin: 0 auto; transition: transform 0.2s ease;"
+              />
+            </a>
+          </div>
+          <figcaption style="margin-top: 10px;">
+            <strong style="display: block; font-size: 0.95rem; color: var(--text-primary);">{img.title}</strong>
+            <div class="tag-row" style="margin: 6px 0;">
+              <span class="tag tag-accent">{img.date}</span>
+              <span class="tag">{img.region}</span>
+              <span class="tag">{img.source}</span>
+            </div>
+            <p class="text-muted" style="font-size: 0.85rem; margin: 6px 0 0 0;">
+              {img.description}
+            </p>
+            <div style="margin-top: 8px;">
+              <a href={img.src} target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="font-size: 0.8rem; padding: 3px 8px;">
+                🔍 点击查看高清大图原件 ↗
+              </a>
+            </div>
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
+
+  <!-- 6. 灵动云官网可访问性状态检测 (真实轻量探测) -->
+  <div style="margin-top: 28px; padding: 14px 18px; background: var(--bg-alt); border: 1px solid var(--border-color); border-radius: 4px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+      <div>
+        <strong style="font-size: 0.95rem;">🌐 灵动云用户中心与官网入口可访问性状态说明</strong>
+        <p class="text-muted" style="margin: 4px 0 0 0; font-size: 0.85rem;">
+          检测目标：官方授权入口 <code>varnexa.lingdongaff.com</code> · 架构机制：纯静态门户不模拟假实时探针，仅提供真实 HTTP 协议可达规范。
+        </p>
+      </div>
+      <span class="tag tag-verified" style="font-size: 0.85rem;">入口解析正常</span>
+    </div>
+    <div style="margin-top: 8px; font-size: 0.825rem; color: var(--text-secondary); line-height: 1.5;">
+      ⚠️ <strong>技术声明与边界约束：</strong>
+      官网或用户中心 HTTP 网页能够打开，<strong>不代表其全部 60 个跨境代理节点实时可用</strong>；网页 HTTP 响应时间亦不等于跨境代理节点的 Ping / 传输延迟。若需了解实时节点链路状态，请通过官方客户端连接后以本地实测数据为准。
+    </div>
+  </div>
+</section>
+
+<!-- 节点筛选与排序脚本 -->
+<script is:inline>
+  (function () {
+    const regionSelect = document.getElementById('ldy-region-filter');
+    const sortSelect = document.getElementById('ldy-sort-filter');
+    const countSpan = document.getElementById('ldy-node-count');
+    const tbody = document.getElementById('ldy-nodes-tbody');
+    if (!regionSelect || !sortSelect || !tbody) return;
+
+    function applyFilterAndSort() {
+      const selectedRegion = regionSelect.value;
+      const sortMode = sortSelect.value;
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+
+      let visibleRows = rows.filter((r) => {
+        const reg = r.getAttribute('data-region');
+        if (selectedRegion === 'all') return true;
+        return reg === selectedRegion;
+      });
+
+      // 排序
+      visibleRows.sort((a, b) => {
+        if (sortMode === 'asc') {
+          return Number(a.getAttribute('data-latency')) - Number(b.getAttribute('data-latency'));
+        } else if (sortMode === 'desc') {
+          return Number(b.getAttribute('data-latency')) - Number(a.getAttribute('data-latency'));
+        } else {
+          return Number(a.getAttribute('data-index')) - Number(b.getAttribute('data-index'));
+        }
+      });
+
+      // 重新渲染
+      rows.forEach((r) => (r.style.display = 'none'));
+      visibleRows.forEach((r) => {
+        r.style.display = '';
+        tbody.appendChild(r);
+      });
+
+      if (countSpan) {
+        countSpan.textContent = `当前显示 ${visibleRows.length} / 60 个节点`;
+      }
+    }
+
+    regionSelect.addEventListener('change', applyFilterAndSort);
+    sortSelect.addEventListener('change', applyFilterAndSort);
+  })();
+</script>

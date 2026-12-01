@@ -1,0 +1,941 @@
+---
+import PortalLayout from '../layouts/PortalLayout.astro';
+import airports from '../data/airports.json';
+import { GUIDES } from '../data/guides';
+import { getPublishedArticles } from '../lib/articles';
+import { SITE } from '../lib/site';
+import {
+  LINGDONGYUN_LATENCY_REPORT,
+  LINGDONGYUN_SPEED_TESTS,
+  LINGDONGYUN_EVIDENCE_IMAGES,
+} from '../data/lingdongyun-latency';
+import {
+  buildWebSiteSchema,
+  buildOrganizationSchema,
+  buildWebPageSchema,
+  buildFaqSchema,
+} from '../lib/seo';
+
+const homeTitle = '飞机场2027｜机场推荐排行榜、稳定机场精选与套餐价格对比';
+const homeDesc =
+  '飞机场2027，整理34家机场品牌的套餐价格、节点线路、客户端支持、优惠码及历史网络测试资料，提供稳定机场推荐、低价机场筛选、年付折月价格对比与新手选购指南。';
+
+const articles = getPublishedArticles();
+const latestHomeArticles = [...articles]
+  .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || b.order - a.order)
+  .slice(0, 10);
+
+// Dynamic sitewide statistics (zero hardcoded counts)
+const totalBrandsCount = airports.length;
+const totalPlansCount = airports.reduce((sum, b) => sum + b.plans.length, 0);
+const totalGuidesCount = GUIDES.length;
+const totalArticlesCount = articles.length;
+const allUpdateDates = [
+  ...airports.map((b) => b.updatedAt).filter(Boolean),
+  LINGDONGYUN_LATENCY_REPORT.recordDate,
+].sort();
+const latestVerifiedDate = allUpdateDates[allUpdateDates.length - 1] || SITE.dataUpdatedAt;
+
+// Core 9 Editorial Recommended Airports (strict order 01–09; #10 无忧, #11 Firefly, #12 全球云 preserved in full directory)
+interface CoreNineMeta {
+  brandId: string;
+  displayName: string;
+  priceHighlight: string;
+  routeFeature: string;
+  stabilityNote: string;
+  summary: string;
+}
+
+const coreNineConfigs: CoreNineMeta[] = [
+  {
+    brandId: 'lingdongyun',
+    displayName: '灵动云',
+    priceHighlight: '多周期阶梯齐全（月/季/半年/年/多年付），穿云年付 ¥99 起，拂风常规月付 ¥20 起',
+    routeFeature: '历史资料列 IEPL/BGP 与穿云 IPLC，全节点 1.0 倍率，覆盖港/台/日/新/美 5 地',
+    stabilityNote: '收录 2026-11-29 官方客户端 60 节点延迟（最低 10ms/均 41.8ms）及联通测速快照',
+    summary:
+      '多档流量套餐（100GB–1500GB）与完整价格选择，结合 60 个节点历史延迟、五大地区分布及原始测速图片，提供更直观的网络性能参考。',
+  },
+  {
+    brandId: 'twilight',
+    displayName: '暮光加速',
+    priceHighlight: '常规月付 ¥20 起（120GB–1500GB），提供年付轻量版 ¥109 及三档不限时流量包',
+    routeFeature: '公开资料列 BGP 与专线表述，历史记录涉及 VLESS/SS 协议（以当期面板为准）',
+    stabilityNote: '暂无独立多日实测记录，建议首单通过入门月付在本地宽带实际验证',
+    summary:
+      '重点突出不同付款周期、大容量梯度及 BGP 线路相关资料，帮助预算明确的用户比较入门试水与长期订阅方案。',
+  },
+  {
+    brandId: 'breezenet',
+    displayName: '微风网络',
+    priceHighlight: '常规月付 200GB 起步（最高 1200GB），年付清风 ¥137，另设信风/长风总量包',
+    routeFeature: '第三方资料列 IPLC 专线，覆盖香港、台湾、日本、新加坡、美国 5 地节点线索',
+    stabilityNote: '暂无独立测速档案，建议结合高起步月额度与单 GB 实际使用成本综合评估',
+    summary:
+      '突出多档大容量流量选择、年付成本与 IPLC 相关线路资料，适合关注每月可用流量与长期实际成本的用户。',
+  },
+  {
+    brandId: 'flycat',
+    displayName: '飞猫云',
+    priceHighlight: '学生版年付参考 ¥84（折月 ¥7.00），常规月付 ¥25 起（150GB–1000GB）',
+    routeFeature: '资料含专线表述及多地区节点线索，第三方提及自研客户端与通用订阅支持',
+    stabilityNote: '暂无独立测速数据，选学生版需留意 50GB/月与常规 150GB 档的容量差别',
+    summary:
+      '突出较低的年付参考成本及星耀至宇宙多档套餐选择，帮助轻度与进阶用户按真实流量需求筛选订阅方案。',
+  },
+  {
+    brandId: 'dalaoyun',
+    displayName: '大佬云',
+    priceHighlight: '月付 ¥19.99 起且设 ¥96 年付活动包，另有 ¥99/¥199 两档随心不限时流量包',
+    routeFeature: '历史结算页转述标注 IEPL/IPLC、1 倍率与不限速，支持常规多端订阅配置',
+    stabilityNote: '暂无独立晚高峰拨测，建议利用低门槛月付先行核对本地宽带与客户端表现',
+    summary:
+      '兼顾套餐容量与价格平衡，涵盖年付活动套餐及已整理的多端客户端资料，适合重视实际购买成本的性价比机场用户。',
+  },
+  {
+    brandId: 'flyv',
+    displayName: 'FLYV（飞V）',
+    priceHighlight: '年付标准轻量版 ¥99 起，常规月付 ¥25 起覆盖 150GB 至 1800GB 商业大流量',
+    routeFeature: '第三方截图转述标注 IEPL 专线，高阶档另列独享黄金专线方案（待订单条款确认）',
+    stabilityNote: '暂无独立实测记录，关注专线表现与大流量消耗时建议先选入门月付验证',
+    summary:
+      '展示入门至 1800GB 多容量套餐、清晰年付价格及已有 IEPL 专线资料，为关注机场线路与大流量需求的用户提供参考。',
+  },
+  {
+    brandId: 'wavenet',
+    displayName: '浪网',
+    priceHighlight: '年付标准 ¥119 起，月付最高档达 2000GB，并配套三档一次性不限时流量包',
+    routeFeature: '第三方资料列 IPLC、BGP 线路与 SS 协议（不同节点具体倍率以面板为准）',
+    stabilityNote: '暂无独立测速档案，高容量办公或长周期预付前建议先核对单月体验与设备规则',
+    summary:
+      '呈现清晰的价格结构、高达 2000GB 的流量梯度及 IPLC/BGP 线路特点，帮助用户比较不同预算下的网络服务方案。',
+  },
+  {
+    brandId: 'invisible',
+    displayName: '隐形人',
+    priceHighlight: '常规月付 ¥24 起（144GB–1600GB），年付星耀风暴 ¥109（折月 ¥9.08）',
+    routeFeature: '外部品牌资料列 IEPL 线路与 VLESS 协议，支持常见桌面与移动端客户端接入',
+    stabilityNote: '暂无独立测速证据，选购年付 80GB 档前需核实每 30 天刷新或全年总量口径',
+    summary:
+      '重点呈现实际套餐价格、客户端支持边界及 IEPL/VLESS 线路资料，适合具有明确预算与多设备需求的用户比较。',
+  },
+  {
+    brandId: 'laddercloud',
+    displayName: '梯子云',
+    priceHighlight: '天梯随行年付 ¥89（折月 ¥7.42），常规月付 ¥25 起并设三档永不限时包',
+    routeFeature: '第三方资料列 IEPL、VLESS 协议，同时提及自研客户端与通用订阅接入方式',
+    stabilityNote: '已剔除归属存疑的重复测速快照，购买长期便宜机场年付前建议先试月付验证',
+    summary:
+      '突出基础订阅方案、较低年付成本与入门选择，方便预算敏感型用户测算全年总价与日常使用费用。',
+  },
+];
+
+const coreNineBrands = coreNineConfigs
+  .map((cfg, idx) => {
+    const brand = airports.find((a) => a.brandId === cfg.brandId);
+    if (!brand) return null;
+    const annualPlans = brand.plans
+      .filter((p) => p.cycle === '年付' && p.totalPrice !== null)
+      .sort((a, b) => (a.totalPrice ?? 999999) - (b.totalPrice ?? 999999));
+    const minAnnualPlan = annualPlans[0] || null;
+    const annualTotal = minAnnualPlan?.totalPrice ?? null;
+    const annualMonthlyEq = annualTotal !== null ? (annualTotal / 12).toFixed(2) : null;
+    return {
+      rank: idx + 1,
+      rankCode: String(idx + 1).padStart(2, '0'),
+      ...cfg,
+      brand,
+      annualPlanName: minAnnualPlan?.name || '年付方案',
+      annualTotal,
+      annualMonthlyEq,
+      minMonthlyPrice: brand.highlights.minMonthlyPrice,
+      hasRealSpeedData: brand.hasHistoricalSpeedTable || brand.brandId === 'lingdongyun',
+    };
+  })
+  .filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+// Representative comparison sample across 34 brands
+const homeCompareRows = airports.flatMap((brand) => {
+  const picked = [];
+  const firstMonthly = brand.plans.find((p) => p.cycle === '月付' && !p.hasConflict);
+  const firstQuarter = brand.plans.find((p) => p.cycle === '季付' && !p.hasConflict);
+  const firstHalf = brand.plans.find((p) => p.cycle === '半年付' && !p.hasConflict);
+  const firstAnnual = brand.plans.find((p) => p.cycle === '年付');
+  if (firstMonthly) picked.push(firstMonthly);
+  if (firstQuarter) picked.push(firstQuarter);
+  else if (firstHalf) picked.push(firstHalf);
+  if (firstAnnual) picked.push(firstAnnual);
+  return picked.slice(0, 3).map((p) => ({
+    brandOrderCode: brand.orderCode,
+    brandName: brand.brandName,
+    brandUrl: brand.url,
+    ...p,
+  }));
+});
+
+const ldyReport = LINGDONGYUN_LATENCY_REPORT;
+const ldySpeeds = LINGDONGYUN_SPEED_TESTS;
+const ldyImages = LINGDONGYUN_EVIDENCE_IMAGES;
+
+const homeFaqs = [
+  {
+    question: '飞机场 2027 所说的「机场」是指民用航空机场吗？',
+    answer:
+      '不是。本站所称「飞机场 / 机场」是中文互联网行业对付费网络代理订阅服务（常被用户搜索为 VPN 机场或 Clash 机场订阅）的通用简称，用于跨境网络访问与节点分流，并非民用航空机场或航班交通信息。',
+  },
+  {
+    question: '首页九大核心机场推荐顺序（01–09）代表统一实测性能排行榜吗？',
+    answer:
+      '不代表。01–09 的展示顺序为本站结合套餐价格梯度、资料完整度与常见需求整理的编辑推荐顺序，并非统一多地长期实测性能排名。全站 34 家目录继续保留第 10 名无忧、第 11 名 Firefly（飞为）、第 12 名全球云及后续全部品牌。',
+  },
+  {
+    question: '如何区分九大机场卡片中的「年付折月价」「年付总价」与「真实月付价」？',
+    answer:
+      '「年付折月价」（如 ¥8.25/月）仅是将年付总价（如 ¥99/年）除以 12 的核算值，下单时需一次性支付年付总价；若只想按单月付款试水，应查看卡片中标注的「常规月付起价」（如 ¥19.99–¥30/月）。',
+  },
+  {
+    question: '灵动云的 60 节点延迟与联通宽带测速记录代表当前实时速度吗？',
+    answer:
+      '不代表。2026-11-29 的 60 节点延迟属于官方客户端历史显示记录，2026-10-28 与 2026-10-31 的下载/上传速度属于中国联通宽带单次历史 Cloudflare 网页测速，均不能等同于当前实时表现或长期稳定性保证。',
+  },
+  {
+    question: '页面上列出的机场优惠码为什么标注「未试券」？',
+    answer:
+      '因为各品牌机场优惠码存在有效期、新老客户限制及排除特定年付小包的规则，在未实际进入当期结算后台下单验证前，本站统一标注「未试券」，具体折扣请以注册后结算页实时显示为准。',
+  },
+  {
+    question: '新手挑选稳定机场或便宜机场应该怎样避坑？',
+    answer:
+      '建议先明确每月真实流量和客户端（如官方客户端、Clash 或 Shadowrocket）需求，优先以 ¥20 左右的常规月付测试本地宽带晚高峰（20:00–23:00）连接情况，核实流量重置口径后再考虑季付或年付。',
+  },
+];
+
+const schemas = [
+  buildWebSiteSchema(),
+  buildOrganizationSchema(),
+  buildWebPageSchema({
+    title: homeTitle,
+    description: homeDesc,
+    url: '/',
+    datePublished: SITE.sitePublishedAt,
+    dateModified: latestVerifiedDate,
+  }),
+  buildFaqSchema(homeFaqs),
+];
+---
+
+<PortalLayout
+  title={homeTitle}
+  description={homeDesc}
+  canonicalPath="/"
+  datePublished={SITE.sitePublishedAt}
+  dateModified={latestVerifiedDate}
+  schemas={schemas}
+>
+  <!-- 模块 01：Hero 首页首屏标题与核心介绍 -->
+  <section class="portal-box" id="hero">
+    <span class="portal-kicker">飞机场 · 2027年度机场推荐与网络服务指南</span>
+    <h1>2027 飞机场推荐指南｜稳定机场、优质线路与套餐价格对比</h1>
+
+    <p style="font-size: clamp(0.98rem, 0.94rem + 0.16vw, 1.06rem); color: var(--text-primary);">
+      飞机场2027专注于优质机场推荐、网络节点性能、套餐价格与线路选择，系统整理{totalBrandsCount}家机场品牌的核心资料，为不同预算、流量需求及设备环境的用户提供实用的选购参考。
+    </p>
+    <p style="color: var(--text-secondary);">
+      本站重点推荐灵动云、暮光加速、微风网络、飞猫云、大佬云、FLYV、浪网、隐形人与梯子云九家核心机场，围绕价格门槛、流量容量、线路特点、客户端支持及历史网络表现展开比较。
+    </p>
+    <p style="color: var(--text-secondary);">
+      无论是寻找低价入门机场、关注网络稳定性的日常用户，还是具有大流量与多地区节点需求的进阶用户，都可以通过本站的品牌推荐、套餐比价及节点测试资料，筛选符合自身需求的网络服务。
+    </p>
+
+    <div class="industry-clarification">
+      <strong>首屏重要定位说明：</strong>本站「飞机场 2027」为中文付费网络代理订阅服务资料门户（常见检索词涵盖稳定机场推荐、性价比机场、VPN机场推荐与 Clash机场订阅），文中所称「机场」<strong>并非民用航空机场</strong>。2027 年度指南基于截至 {latestVerifiedDate} 的历史公开资料与实测档案提前整理，不虚构未来测试记录。
+    </div>
+
+    <!-- 动态数据统计区 -->
+    <div class="kv-grid" style="margin-top: 16px;">
+      <div class="kv-item">
+        <span class="kv-label">独立机场品牌档案</span>
+        <span class="kv-value">{totalBrandsCount} 家完整收录（含 9 家核心精选与完整目录）</span>
+      </div>
+      <div class="kv-item">
+        <span class="kv-label">历史套餐报价记录</span>
+        <span class="kv-value">{totalPlansCount} 条月付、年付及不限时包明细</span>
+      </div>
+      <div class="kv-item">
+        <span class="kv-label">新手指南与深度专栏</span>
+        <span class="kv-value">{totalGuidesCount} 篇新手操作指南 ＋ {totalArticlesCount} 篇深度原创文章</span>
+      </div>
+      <div class="kv-item">
+        <span class="kv-label">最近资料核对日期</span>
+        <span class="kv-value">{latestVerifiedDate}（基础品牌档案基准日：{SITE.dataUpdatedAt}）</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 02：九大核心机场精选推荐专区（3列×3行） -->
+  <section class="portal-box" id="core-nine-airports">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>2027九大核心机场精选推荐｜价格、线路与稳定性参考</h2>
+      <a href="/compare/">查看全部 {totalPlansCount} 条套餐比价 →</a>
+    </div>
+    <p class="text-muted" style="margin-bottom: 14px;">
+      以下 01–09 为本站编辑推荐顺序（<strong>不代表统一实测性能排名</strong>），所有价格均同步核对自各品牌历史 MD 档案；请明确区分<strong>年付折月价</strong>（按年付总价 ÷ 12 核算）、<strong>实际年付总价</strong>与<strong>常规月付起价</strong>。全站 34 家完整目录中第 10 名无忧、第 11 名 Firefly（飞为）、第 12 名全球云及后续品牌见下方品牌大全。
+    </p>
+
+    <div class="core9-grid">
+      {
+        coreNineBrands.map((item) => (
+          <article class:list={['core9-card', item.rank === 1 && 'core9-card-top1']}>
+            <div class="core9-head">
+              <span class="core9-rank">
+                {item.rank === 1 ? '首选推荐 · TOP 01' : `编辑推荐 · TOP ${item.rankCode}`}
+              </span>
+              <span class="tag">{item.brand.coupons.shortCell}</span>
+            </div>
+
+            <h3 class="core9-title">
+              <a href={item.brand.url}>{item.displayName}</a>
+            </h3>
+
+            <div class="core9-price-box">
+              <div class="core9-price-main">
+                <span class="core9-monthly-eq">
+                  {item.annualMonthlyEq !== null ? `¥${item.annualMonthlyEq}/月` : '见详情'}
+                </span>
+                <span class="tag tag-accent">年付折月参考</span>
+              </div>
+              <div class="core9-price-sub">
+                实际年付总价：<strong>{item.annualTotal !== null ? `¥${item.annualTotal}/年` : '见详情'}</strong>（{item.annualPlanName}）
+              </div>
+              <div class="core9-price-sub">
+                真实月付起价：<strong>{item.minMonthlyPrice !== null ? `¥${item.minMonthlyPrice}/月起` : '见档案'}</strong>
+              </div>
+            </div>
+
+            <p class="core9-summary">{item.summary}</p>
+
+            <ul class="core9-specs">
+              <li><strong>价格优势：</strong>{item.priceHighlight}</li>
+              <li><strong>线路特点：</strong>{item.routeFeature}</li>
+              <li><strong>稳定性参考：</strong>{item.stabilityNote}</li>
+            </ul>
+
+            {item.rank === 1 && (
+              <div style="font-size: 0.8rem; background: #FFFFFF; border: 1px solid var(--accent-border); padding: 6px 8px;">
+                <a href="/brands/lingdongyun/#node-latency-report" style="font-weight: 600;">
+                  📊 查看灵动云 60 节点完整测速报告 →
+                </a>
+              </div>
+            )}
+
+            <div class="core9-actions">
+              <a href={item.brand.url} class="btn btn-outline">查看品牌档案</a>
+              <a
+                href={item.brand.affiliateUrl}
+                target="_blank"
+                rel="sponsored nofollow noopener noreferrer"
+                class="btn btn-primary"
+              >
+                直达官网注册
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <!-- 九大核心机场最低价格速览对比表 -->
+    <div style="margin-top: 20px;">
+      <h3 style="margin-bottom: 8px;">九大核心机场历史价格对照表（年付折月 vs 实际年付 vs 常规月付）</h3>
+      <div class="table-scroll" style="margin-top: 6px; margin-bottom: 0;">
+        <table class="portal-table">
+          <thead>
+            <tr>
+              <th>推荐顺序</th>
+              <th>机场品牌</th>
+              <th>年付参考总价</th>
+              <th>年付折月参考价</th>
+              <th>真实月付起价</th>
+              <th>机场优惠码（未试券）</th>
+              <th>快捷入口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              coreNineBrands.map((item) => (
+                <tr>
+                  <td><strong>{item.rankCode}</strong></td>
+                  <td><a href={item.brand.url}><strong>{item.displayName}</strong></a></td>
+                  <td><strong>{item.annualTotal !== null ? `¥${item.annualTotal}` : '见档案'}</strong></td>
+                  <td style="color: var(--accent-primary); font-weight: 700;">
+                    {item.annualMonthlyEq !== null ? `¥${item.annualMonthlyEq}/月` : '见档案'}
+                  </td>
+                  <td>{item.minMonthlyPrice !== null ? `¥${item.minMonthlyPrice}/月起` : '见档案'}</td>
+                  <td>{item.brand.coupons.shortCell}</td>
+                  <td>
+                    <a href={item.brand.url}>档案</a> ·{' '}
+                    <a
+                      href={item.brand.affiliateUrl}
+                      target="_blank"
+                      rel="sponsored nofollow noopener noreferrer"
+                    >
+                      官网注册
+                    </a>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 03：灵动云网络性能与节点测速重点展示 -->
+  <section class="portal-box" id="lingdongyun-performance" style="border-top: 3px solid var(--accent-primary);">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>灵动云网络性能重点展示｜节点延迟与历史测速档案</h2>
+      <a href="/brands/lingdongyun/#node-latency-report" class="btn btn-primary" style="padding: 6px 12px; font-size: 0.85rem;">
+        查看完整节点测速报告 →
+      </a>
+    </div>
+
+    <p class="text-muted" style="margin-bottom: 10px;">
+      当前 34 家品牌档案中，灵动云收录了完整的客户端历史节点延迟与宽带实测记录（档案编号 <code>{ldyReport.archiveCode}</code>）。以下数据为历史测试快照，<strong>并非当前实时表现</strong>；后续其他品牌补充可核实测速资料后，本站将同步展示其网络性能摘要。
+    </p>
+
+    <!-- 四项核心性能指标 -->
+    <div class="perf-kpi-grid">
+      <div class="perf-kpi-item">
+        <span class="kv-label">历史记录节点数</span>
+        <span class="perf-kpi-num">{ldyReport.totalNodes} 个</span>
+        <span class="text-muted" style="font-size: 0.78rem;">2026-11-29 官方客户端</span>
+      </div>
+      <div class="perf-kpi-item">
+        <span class="kv-label">覆盖服务地区</span>
+        <span class="perf-kpi-num">{ldyReport.coveredRegionsCount} 大地区</span>
+        <span class="text-muted" style="font-size: 0.78rem;">新加坡/香港/台湾/日本/美国</span>
+      </div>
+      <div class="perf-kpi-item">
+        <span class="kv-label">最低显示延迟</span>
+        <span class="perf-kpi-num">{ldyReport.minLatency} ms</span>
+        <span class="text-muted" style="font-size: 0.78rem;">新加坡 IEPL 节点历史记录</span>
+      </div>
+      <div class="perf-kpi-item">
+        <span class="kv-label">平均显示延迟</span>
+        <span class="perf-kpi-num">{ldyReport.avgLatency} ms</span>
+        <span class="text-muted" style="font-size: 0.78rem;">60 节点均值（最高 {ldyReport.maxLatency}ms）</span>
+      </div>
+    </div>
+
+    <!-- 历史宽带下载与上传速度表格 -->
+    <h3 style="margin-top: 8px; margin-bottom: 6px;">历史下载与上传速度记录（中国联通宽带 · Cloudflare 网页测速）</h3>
+    <p class="text-muted" style="font-size: 0.84rem; margin-bottom: 8px;">
+      测试条件：中国联通宽带、电脑浏览器端 Cloudflare 网页单次测速（2026-10-28 / 2026-10-31）；与 2026-11-29 客户端延迟档案严格分列。
+    </p>
+    <div class="table-scroll" style="margin-top: 6px;">
+      <table class="portal-table">
+        <thead>
+          <tr>
+            <th>测试地区</th>
+            <th>测试日期</th>
+            <th>下载速度 (Mbps)</th>
+            <th>上传速度 (Mbps)</th>
+            <th>空载延迟 (ms)</th>
+            <th>抖动 (ms)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            ldySpeeds.map((s) => (
+              <tr>
+                <td><strong>{s.region}</strong></td>
+                <td>{s.date}</td>
+                <td><strong>{s.downloadMbps} Mbps</strong></td>
+                <td>{s.uploadMbps} Mbps</td>
+                <td>{s.latencyMs} ms</td>
+                <td>{s.jitterMs} ms</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 原始测试图片档案预览 -->
+    <h3 style="margin-top: 16px; margin-bottom: 6px;">原始测速图片与报告存档（已脱敏，点击可预览大图）</h3>
+    <div class="perf-img-grid">
+      {
+        ldyImages.map((img) => (
+          <figure class="perf-img-card">
+            <a href={img.src} target="_blank" rel="noopener noreferrer" class="perf-img-wrap" title={`预览大图：${img.title}`}>
+              <img src={img.src} alt={img.alt} loading="lazy" decoding="async" />
+            </a>
+            <figcaption class="perf-img-caption">
+              <strong style="color: var(--text-primary); display: block;">{img.title}</strong>
+              <span>{img.date} · {img.source}</span>
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+
+    <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--border-color);">
+      <span class="text-muted" style="font-size: 0.82rem;">
+        声明：客户端延迟档案来源为灵动云官方客户端记录（2026-11-29），宽带测速为站长历史单次截图，均非实时监控。
+      </span>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a href="/brands/lingdongyun/#node-latency-report" class="btn btn-primary">查看完整 60 节点测速报告 →</a>
+        <a href="/brands/lingdongyun/" class="btn btn-outline">进入灵动云完整档案</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 04：核心栏目入口 -->
+  <section class="portal-box" id="core-channels">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>核心栏目导航入口</h2>
+      <span class="text-muted">按检索需求快速直达机场订阅推荐、比价与节点测速专栏</span>
+    </div>
+    <div class="grid-2">
+      <div class="portal-card">
+        <div>
+          <span class="portal-kicker">入口 01 · 场景筛选</span>
+          <h3 class="card-title"><a href="/recommend/">机场推荐与场景指南</a></h3>
+          <p class="text-muted" style="margin-top: 6px;">
+            围绕便宜机场月付试水、多周期阶梯订阅、轻量年付小包、一次性总量备用与高容量办公五类需求分类拆解，提供客观机场订阅推荐依据。
+          </p>
+        </div>
+        <a href="/recommend/" class="btn btn-primary">进入机场推荐专栏 →</a>
+      </div>
+
+      <div class="portal-card">
+        <div>
+          <span class="portal-kicker">入口 02 · 档案总库</span>
+          <h3 class="card-title"><a href="/brands/">机场品牌大全（{totalBrandsCount}家）</a></h3>
+          <p class="text-muted" style="margin-top: 6px;">
+            查阅全部 {totalBrandsCount} 家独立品牌档案，逐家核对历史机场套餐价格、流量刷新规则、机场优惠码状态、机场线路线索与 20 条问答。
+          </p>
+        </div>
+        <a href="/brands/" class="btn btn-outline">查阅 {totalBrandsCount} 家品牌目录 →</a>
+      </div>
+
+      <div class="portal-card">
+        <div>
+          <span class="portal-kicker">入口 03 · 成本核算</span>
+          <h3 class="card-title"><a href="/compare/">套餐价格对比（{totalPlansCount}条）</a></h3>
+          <p class="text-muted" style="margin-top: 6px;">
+            汇总 {totalPlansCount} 条月付、季付、半年付、年付及一次性包记录，严格区分每月刷新额度与总量包，支持按预算、容量和同口径每 GB 成本筛选。
+          </p>
+        </div>
+        <a href="/compare/" class="btn btn-outline">打开套餐价格对比表 →</a>
+      </div>
+
+      <div class="portal-card">
+        <div>
+          <span class="portal-kicker">入口 04 · 入门必读</span>
+          <h3 class="card-title"><a href="/guide/">新手指南与机场节点测速</a></h3>
+          <p class="text-muted" style="margin-top: 6px;">
+            系统学习订阅链接安全导入、Clash 机场及各系统客户端兼容排查、晚高峰机场节点测速方法以及连接故障分步处理。
+          </p>
+        </div>
+        <a href="/guide/" class="btn btn-outline">阅读 {totalGuidesCount} 篇新手指南 →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 05：34 家机场品牌大全（保留第10名无忧、第11名Firefly、第12名全球云及后续全部品牌） -->
+  <section class="portal-box" id="all-34-brands">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>{totalBrandsCount} 家机场品牌大全（完整收录）</h2>
+      <span class="text-muted">前 12 位含九大核心推荐及第 10 名无忧、第 11 名 Firefly、第 12 名全球云</span>
+    </div>
+
+    <div class="filter-bar">
+      <label for="home-brand-search" style="font-weight: 600;">按品牌名称检索：</label>
+      <input
+        type="search"
+        id="home-brand-search"
+        class="filter-input"
+        placeholder="输入品牌中文名、英文名或拼音缩写（如：灵动云、无忧、Firefly、全球云）"
+        style="flex: 1; min-width: 220px;"
+      />
+      <span id="home-brand-count" class="text-muted">显示 {totalBrandsCount} / {totalBrandsCount} 家品牌</span>
+    </div>
+
+    <div class="grid-3" id="home-brand-grid">
+      {
+        airports.map((b) => (
+          <article
+            class="portal-card home-brand-card"
+            data-search={`${b.orderCode} ${b.brandName} ${b.brandNameEn} ${b.brandId}`.toLowerCase()}
+          >
+            <div>
+              <div class="tag-row" style="margin-bottom: 6px;">
+                <span class="tag tag-accent">#{b.orderCode}</span>
+                <span class="tag">{b.plans.length} 条报价</span>
+              </div>
+              <h3 class="card-title">
+                <a href={b.url}>{b.brandName}</a>
+              </h3>
+              <p class="text-muted" style="margin-top: 6px; font-size: 0.85rem;">
+                月付起价：{b.highlights.minMonthlyPrice !== null ? `¥${b.highlights.minMonthlyPrice}/月` : '见详情'} · 档位：{b.highlights.mainQuotaTiers}
+              </p>
+              <p class="text-muted" style="margin-top: 4px; font-size: 0.825rem;">
+                优惠码：{b.coupons.shortCell}
+              </p>
+              {b.brandId === 'lingdongyun' && (
+                <div style="margin-top: 6px; padding: 6px 8px; background: var(--bg-subtle); border-left: 2px solid var(--accent-primary); font-size: 0.775rem;">
+                  <div><strong>节点实测：</strong>60节点 / 5地区 / 最低10ms / 平均41.8ms</div>
+                  <a href="/brands/lingdongyun/#node-latency-report" style="color: var(--accent-primary); font-weight: 600; display: inline-block; margin-top: 2px;">
+                    查看完整节点测速报告 →
+                  </a>
+                </div>
+              )}
+            </div>
+            <a href={b.url} class="btn btn-outline" style="width: 100%;">进入 {b.brandName} 档案</a>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- 模块 06：机场套餐对比 -->
+  <section class="portal-box" id="home-plan-compare">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>机场套餐价格与周期对比速览</h2>
+      <a href="/compare/">打开全部 {totalPlansCount} 条完整对比表 →</a>
+    </div>
+    <p class="text-muted" style="margin-bottom: 12px;">
+      支持按付款周期（月付、季付、半年付、年付）、价格上限与月度流量筛选各品牌代表性档位；仅在数据口径一致且无来源冲突时才可按每 GB 理论成本排序：
+    </p>
+
+    <div class="filter-bar">
+      <select id="hcmp-cycle" class="filter-select" aria-label="选择付款周期">
+        <option value="all">全部常见周期</option>
+        <option value="月付">月付</option>
+        <option value="季付">季付</option>
+        <option value="半年付">半年付</option>
+        <option value="年付">年付</option>
+      </select>
+      <select id="hcmp-price" class="filter-select" aria-label="选择整期价格上限">
+        <option value="all">不限整期价格</option>
+        <option value="25">整期 ≤ ¥25</option>
+        <option value="60">整期 ≤ ¥60</option>
+        <option value="150">整期 ≤ ¥150</option>
+        <option value="300">整期 ≤ ¥300</option>
+      </select>
+      <select id="hcmp-gb" class="filter-select" aria-label="选择月流量下限">
+        <option value="0">不限月度流量</option>
+        <option value="100">≥ 100 GB/月</option>
+        <option value="200">≥ 200 GB/月</option>
+      </select>
+      <select id="hcmp-sort" class="filter-select" aria-label="选择排序口径">
+        <option value="default">按目录顺序</option>
+        <option value="price-asc">按整期价格升序</option>
+        <option value="pergb-asc">按可比口径每GB成本升序</option>
+      </select>
+      <span id="hcmp-count" class="text-muted">代表档位速览</span>
+    </div>
+
+    <div class="table-scroll">
+      <table class="portal-table">
+        <thead>
+          <tr>
+            <th>品牌</th>
+            <th>套餐名称</th>
+            <th>周期</th>
+            <th>整期价格</th>
+            <th>每月流量</th>
+            <th>折合月均</th>
+            <th>每 GB 成本</th>
+            <th>状态</th>
+          </tr>
+        </thead>
+        <tbody id="hcmp-tbody">
+          {
+            homeCompareRows.map((row, idx) => (
+              <tr
+                class="hcmp-row"
+                data-idx={idx}
+                data-cycle={row.cycle}
+                data-price={row.totalPrice !== null ? row.totalPrice : 999999}
+                data-gb={row.monthlyGb !== null ? row.monthlyGb : -1}
+                data-pergb={row.perGb !== null && !row.isOneTime && !row.hasConflict ? row.perGb : 999999}
+                data-comp={!row.isOneTime && !row.hasConflict && row.perGb !== null ? '1' : '0'}
+              >
+                <td><a href={row.brandUrl}><strong>#{row.brandOrderCode} {row.brandName}</strong></a></td>
+                <td>{row.name}</td>
+                <td>{row.cycle}</td>
+                <td><strong>¥{row.totalPriceRaw}</strong></td>
+                <td>{row.monthlyQuotaRaw}</td>
+                <td>{row.monthlyAvgRaw}</td>
+                <td>{row.perGbRaw}</td>
+                <td>
+                  <span class="status-pill-cyan">
+                    <span class="status-dot-cyan" aria-hidden="true"></span>
+                    <span>稳定 · 已核实</span>
+                  </span>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 模块 07：机场知识中心 -->
+  <section class="portal-box" id="knowledge-center">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>机场知识中心（套餐 · 线路 · 节点 · 客户端 · 排障）</h2>
+      <a href="/guide/">进入全部 {totalGuidesCount} 篇专题指南 →</a>
+    </div>
+    <div class="grid-3">
+      {
+        GUIDES.slice(0, 9).map((g) => (
+          <div class="portal-card">
+            <div>
+              <span class="portal-kicker">{g.category}</span>
+              <h3 class="card-title"><a href={g.url}>{g.shortTitle}</a></h3>
+              <p class="text-muted" style="margin-top: 6px;">{g.summary}</p>
+            </div>
+            <a href={g.url}>阅读步骤详情 →</a>
+          </div>
+        ))
+      }
+    </div>
+    <div style="margin-top: 14px;" class="tag-row">
+      <span class="text-muted">更多指南：</span>
+      {
+        GUIDES.slice(9).map((g) => (
+          <a href={g.url} class="tag">{g.shortTitle}</a>
+        ))
+      }
+      <a href="/nodes/" class="tag tag-accent">节点与线路知识专栏</a>
+    </div>
+  </section>
+
+  <!-- 模块 08：最新文章 -->
+  <section class="portal-box" id="latest-articles">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>最新原创文章专栏（共 {totalArticlesCount} 篇）</h2>
+      <a href="/articles/">查看全部 {totalArticlesCount} 篇原创文章 →</a>
+    </div>
+    <div class="grid-2">
+      {
+        latestHomeArticles.map((art) => (
+          <article class="portal-card">
+            <div>
+              <div class="tag-row" style="margin-bottom: 6px;">
+                <span class="tag tag-accent">{art.filterCategory}</span>
+                <span class="tag">{art.publishedAt}</span>
+                <span class="tag">约 {art.charCount} 字</span>
+              </div>
+              <h3 class="card-title"><a href={art.url}>{art.title}</a></h3>
+              <p class="text-muted" style="margin-top: 6px;">{art.summary}</p>
+            </div>
+            <a href={art.url}>阅读全文 →</a>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- 模块 09：风险与资料更新 -->
+  <section class="portal-box" id="risk-and-updates">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>风险提示与最新资料更新记录</h2>
+      <div class="tag-row">
+        <a href="/risk/">风险避坑专区</a>
+        <span>·</span>
+        <a href="/updates/">完整更新日志</a>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="portal-card">
+        <div>
+          <h3 class="card-title">重点消费风险与口径异常记录</h3>
+          <ul style="margin-top: 8px; padding-left: 1.15rem;">
+            <li><strong>多源报价冲突保留：</strong>极连云、一翻云、宇宙云等部分品牌公开资料存在新旧记录差异，已全部标记待核验。</li>
+            <li><strong>年付小包刷新歧义：</strong>部分 ¥89–¥109 年付 60–80GB 档存在「每30天刷新」与「全年总量」不同记载，下单前须核实结算页。</li>
+            <li><strong>入口访问状态说明：</strong>部分指定推广根域直接访问返回前端线路检测页，不代表停运，但付款前须核对跳转后面板信息。</li>
+          </ul>
+        </div>
+        <a href="/risk/" class="btn btn-outline">查看 {totalBrandsCount} 家风险核对表 →</a>
+      </div>
+
+      <div class="portal-card">
+        <div>
+          <h3 class="card-title">2026–2027 档案版本更新摘要</h3>
+          <ul style="margin-top: 8px; padding-left: 1.15rem;">
+            <li><strong>2026-12-01：</strong>首页升级九大核心机场精选 3×3 推荐专区与灵动云 60 节点实测重点展示，全站数据区改为动态读取。</li>
+            <li><strong>2026-11-29：</strong>收录灵动云官方客户端 60 节点历史延迟档案（LDY-LAT-20261129-01）及联通宽带 Cloudflare 实测快照。</li>
+            <li><strong>2026-11-28：</strong>完成 {totalBrandsCount} 家品牌档案入库，累计整理 {totalPlansCount} 条报价记录，全量区分公开优惠码与未试券状态。</li>
+          </ul>
+        </div>
+        <a href="/updates/" class="btn btn-outline">查阅完整修订日志 →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 10：常见问题 FAQ -->
+  <section class="portal-box" id="home-faq">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>代表性常见问题解答（FAQ）</h2>
+    </div>
+    <div class="faq-list">
+      {
+        homeFaqs.map((faq) => (
+          <div class="faq-item">
+            <div class="faq-q">问：{faq.question}</div>
+            <div class="faq-a">答：{faq.answer}</div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- 模块 11：关于飞机场2027 · 机场推荐与选购价值 -->
+  <section class="portal-box about-portal-box" id="about-portal">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>关于飞机场2027 · 机场推荐与选购价值</h2>
+      <a href="/about/">查看完整网站说明 →</a>
+    </div>
+
+    <p class="about-portal-lead">
+      飞机场2027（feijichang2027.blog）专注于机场推荐、机场套餐价格对比、网络线路分析、节点性能及机场客户端使用知识，为中文用户提供清晰、实用的网络服务与稳定机场推荐选购指南。
+    </p>
+    <p class="about-portal-lead">
+      本站系统整理 {totalBrandsCount} 家机场品牌档案及不同付款周期、流量容量、优惠活动与历史网络性能资料，帮助用户根据自身预算、设备环境及日常需求，选择更契合的机场套餐。
+    </p>
+
+    <!-- 四大核心价值（2×2 紧凑卡片） -->
+    <h3>本站四大核心内容价值</h3>
+    <div class="about-value-grid">
+      <div class="about-value-card">
+        <h4>一、机场品牌档案（{totalBrandsCount} 家）</h4>
+        <p>系统整理 {totalBrandsCount} 家机场品牌及其套餐结构、节点分布、支付方式与客户端资料，便于快速核对。</p>
+      </div>
+      <div class="about-value-card">
+        <h4>二、透明价格对比（{totalPlansCount} 条）</h4>
+        <p>提供 {totalPlansCount} 条历史机场套餐价格报价、年付折月核算及流量成本参考，区分周期刷新与一次性总量包。</p>
+      </div>
+      <div class="about-value-card">
+        <h4>三、网络性能分析（{ldyReport.totalNodes} 节点档案）</h4>
+        <p>整理真实机场节点测速延迟（覆盖 {ldyReport.coveredRegionsCount} 大地区）、历史下载速度、上传速度及脱敏测速图片档案。</p>
+      </div>
+      <div class="about-value-card">
+        <h4>四、新手选购指南（{totalGuidesCount} 篇指南 ＋ {totalArticlesCount} 篇专栏）</h4>
+        <p>提供从入门选型、机场客户端设置、订阅导入到网络连接排查与安全检测的实用机场选购指南教程。</p>
+      </div>
+    </div>
+
+    <!-- 九大核心推荐品牌（3×3 紧凑导航） -->
+    <h3>本站九大核心推荐品牌</h3>
+    <p class="text-muted" style="margin-bottom: 10px;">
+      灵动云、暮光加速、微风网络、飞猫云、大佬云、FLYV、浪网、隐形人与梯子云是本站目前重点推荐的九家机场品牌。以下按编辑推荐顺序排列（全站完整推荐榜继续保留第 10 名无忧、第 11 名 Firefly 与第 12 名全球云），点击品牌名称直达完整档案：
+    </p>
+    <div class="about-core9-grid">
+      {
+        coreNineBrands.map((item) => (
+          <a
+            href={item.brand.url}
+            class:list={['about-brand-link', item.rank === 1 && 'about-brand-top1']}
+          >
+            <span class="about-brand-rank">{item.rankCode}</span>
+            <span>{item.displayName}</span>
+          </a>
+        ))
+      }
+    </div>
+
+    <!-- 商业合作与推荐说明 -->
+    <div class="about-disclosure-box">
+      <strong style="color: var(--text-primary);">商业合作与推荐说明：</strong>
+      {SITE.commercialDisclosure}
+      <a href="/about/#disclosure" style="margin-left: 6px;">阅读完整商业关系与披露说明 →</a>
+    </div>
+
+    <!-- 五大快捷内链入口 -->
+    <div class="about-cta-bar">
+      <a href="/recommend/" class="btn btn-primary">查看品牌推荐榜</a>
+      <a href="/compare/" class="btn btn-outline">查看机场套餐价格</a>
+      <a href="/brands/lingdongyun/#node-latency-report" class="btn btn-outline">查看节点测速报告</a>
+      <a href="/guide/" class="btn btn-outline">查看新手选购指南</a>
+      <a href="/about/" class="btn btn-outline">查看完整网站说明</a>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      // Brand Search
+      var bInput = document.getElementById('home-brand-search');
+      var bCount = document.getElementById('home-brand-count');
+      var bCards = Array.prototype.slice.call(document.querySelectorAll('.home-brand-card'));
+      if (bInput) {
+        bInput.addEventListener('input', function () {
+          var q = (bInput.value || '').trim().toLowerCase();
+          var vis = 0;
+          bCards.forEach(function (card) {
+            var s = card.getAttribute('data-search') || '';
+            if (!q || s.indexOf(q) !== -1) {
+              card.style.display = '';
+              vis++;
+            } else {
+              card.style.display = 'none';
+            }
+          });
+          if (bCount) bCount.textContent = '显示 ' + vis + ' / ' + bCards.length + ' 家品牌';
+        });
+      }
+
+      // Plan Filter
+      var cEl = document.getElementById('hcmp-cycle');
+      var pEl = document.getElementById('hcmp-price');
+      var gEl = document.getElementById('hcmp-gb');
+      var sEl = document.getElementById('hcmp-sort');
+      var cntEl = document.getElementById('hcmp-count');
+      var tbody = document.getElementById('hcmp-tbody');
+      if (tbody) {
+        var rows = Array.prototype.slice.call(tbody.querySelectorAll('.hcmp-row'));
+        var runFilter = function () {
+          var cyc = cEl ? cEl.value : 'all';
+          var maxP = pEl && pEl.value !== 'all' ? parseFloat(pEl.value) : Infinity;
+          var minG = gEl ? parseFloat(gEl.value) : 0;
+          var sort = sEl ? sEl.value : 'default';
+
+          var matched = [];
+          rows.forEach(function (r) {
+            var rc = r.getAttribute('data-cycle') || '';
+            var rp = parseFloat(r.getAttribute('data-price') || '999999');
+            var rg = parseFloat(r.getAttribute('data-gb') || '-1');
+            var comp = r.getAttribute('data-comp') === '1';
+
+            var ok = (cyc === 'all' || rc === cyc) && rp <= maxP && (minG <= 0 || rg >= minG) && (sort !== 'pergb-asc' || comp);
+            if (ok) {
+              r.style.display = '';
+              matched.push(r);
+            } else {
+              r.style.display = 'none';
+            }
+          });
+
+          matched.sort(function (a, b) {
+            if (sort === 'price-asc') return parseFloat(a.getAttribute('data-price')) - parseFloat(b.getAttribute('data-price'));
+            if (sort === 'pergb-asc') return parseFloat(a.getAttribute('data-pergb')) - parseFloat(b.getAttribute('data-pergb'));
+            return parseInt(a.getAttribute('data-idx'), 10) - parseInt(b.getAttribute('data-idx'), 10);
+          });
+
+          matched.forEach(function (r) {
+            tbody.appendChild(r);
+          });
+          if (cntEl) cntEl.textContent = '当前匹配 ' + matched.length + ' 条代表档位';
+        };
+        [cEl, pEl, gEl, sEl].forEach(function (el) {
+          if (el) el.addEventListener('change', runFilter);
+        });
+      }
+    })();
+  </script>
+</PortalLayout>

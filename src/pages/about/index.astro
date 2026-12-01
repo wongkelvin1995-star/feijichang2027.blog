@@ -1,0 +1,81 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import { SITE } from '../../lib/site';
+import { buildWebPageSchema, buildOrganizationSchema } from '../../lib/seo';
+
+const pageTitle = '关于本站：编辑方法、证据分级标准、商业推广披露与纠错说明｜飞机场2027';
+const pageDesc =
+  '了解飞机场2027（feijichang2027.blog）的门户定位、网络机场术语定义、六级数据证据准则、推广链接商业佣金披露、隐私保护说明与资料勘误提交流程。';
+
+const schemas = [
+  buildWebPageSchema({
+    title: pageTitle,
+    description: pageDesc,
+    url: '/about/',
+    datePublished: SITE.sitePublishedAt,
+    dateModified: SITE.dataUpdatedAt,
+  }),
+  buildOrganizationSchema(),
+];
+---
+
+<PortalLayout
+  title={pageTitle}
+  description={pageDesc}
+  canonicalPath="/about/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '关于本站', url: '/about/' },
+  ]}
+  schemas={schemas}
+>
+  <article class="portal-box article-prose">
+    <span class="portal-kicker">门户宪章与编辑部透明披露</span>
+    <h1>关于飞机场 2027（feijichang2027.blog）</h1>
+    <p>
+      <strong>飞机场 2027</strong> 是一座采用 <strong>Classic Portal ONE · 经典传统门户综合旗舰</strong> 架构建设的中文网络代理订阅服务资料门户。本站致力于以严谨的档案管理方式，整理 34 家常见网络机场品牌的套餐价格、流量刷新口径、线路协议常识与选购风险清单。
+    </p>
+    <div class="industry-clarification">
+      {SITE.industryDisclaimer}
+    </div>
+
+    <h2 id="methodology">一、编辑方法与六类数据证据标记</h2>
+    <p>
+      在中文网络机场资讯领域，大量页面充斥着无日期的「全节点秒开」口号、雷同的虚拟测速截图与混淆单月实付的「折合低价」。为帮助读者做出有依据的判断，本站对全站所有数据严格执行六类证据分级：
+    </p>
+    <ol>
+      <li><strong>委托方资料：</strong>由资料委托方指定的推广入口链接、邀请码或历史客服说明，如实标明来源性质。</li>
+      <li><strong>公开资料：</strong>可追溯整理日期的公开价目汇总、评测或导航记录（可能存在上游转载关系，不当作独立多重审计）。</li>
+      <li><strong>历史测试：</strong>注明具体日期、地点与工具的公开单次连接快照，绝不冒充本站今日实时拨测或全天稳定性保证。</li>
+      <li><strong>数学计算：</strong>基于明确周期与容量的整期原价推导出的折合月均与理论每 GB 成本；凡刷新口径不明或存在冲突的条目一律停止自动折算。</li>
+      <li><strong>编辑分析：</strong>基于套餐梯度与行业常识给出的预算匹配建议，不代表服务商官方承诺。</li>
+      <li><strong>尚待核实：</strong>对于未登录当期后台复核的实时结算价、未实际试券的折扣码、缺失的书面退款协议与企业登记主体，全部公开列入「尚待核实清单」。</li>
+    </ol>
+
+    <h2 id="disclosure">二、商业合作与推广关系说明</h2>
+    <p>
+      {SITE.commercialDisclosure}
+    </p>
+    <ul>
+      <li>本站所有品牌详情页与目录中的推广购买入口均按搜索引擎规范标注商业赞助与安全跳转属性，保障用户浏览安全与商业透明度。</li>
+      <li>本站运营团队可能与部分重点推荐品牌存在商业推广、合作对接或资料核对协作关系，因此本站不作与实际合作情况不符的「完全独立第三方」声明，而通过明示数据来源日期、区分历史快照与当期实价来保持内容客观透明。</li>
+      <li>推广入口地址属于带邀请参数的注册通道，一切套餐价格、流量规则与服务条款均以用户在品牌实际结算页面确认的订单为准。</li>
+    </ul>
+
+    <h2 id="privacy">三、隐私说明与免责声明</h2>
+    <p>
+      飞机场 2027 为纯静态预渲染内容门户，不设用户注册系统、不出售任何网络代理套餐、不代收任何款项，亦不收集读者的代理订阅链接或账户密码。
+    </p>
+    <p>
+      本站所有品牌档案与技术文章仅供网络通信学习与公开市场信息研究参考。读者在选择和使用任何第三方网络服务时，应自行核实服务条款并严格遵守所在地法律法规及目标应用平台的使用政策。
+    </p>
+
+    <h2 id="correction">四、资料勘误与更新联系入口</h2>
+    <p>
+      由于各网络机场服务商可能随时调整套餐命名、流量倍率、客户端支持策略或优惠活动，若您发现本站某家品牌的历史记录与当期结算页面不符，欢迎发送勘误说明（请附脱敏商品截图与日期，切勿发送含个人 Token 的订阅链接）至编辑部邮箱：
+    </p>
+    <p>
+      <strong>编辑部联系邮箱：</strong><code>{SITE.contactEmail}</code>
+    </p>
+  </article>
+</PortalLayout>

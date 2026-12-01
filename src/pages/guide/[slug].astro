@@ -1,0 +1,132 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import { GUIDES, type GuideItem } from '../../data/guides';
+import { SITE } from '../../lib/site';
+import { buildArticleSchema } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return GUIDES.map((guide) => ({
+    params: { slug: guide.slug },
+    props: { guide },
+  }));
+}
+
+interface Props {
+  guide: GuideItem;
+}
+
+const { guide } = Astro.props;
+const idx = GUIDES.findIndex((g) => g.slug === guide.slug);
+const prevGuide = idx > 0 ? GUIDES[idx - 1] : null;
+const nextGuide = idx < GUIDES.length - 1 ? GUIDES[idx + 1] : null;
+
+const schemas = [
+  buildArticleSchema({
+    headline: guide.title,
+    description: guide.description,
+    url: guide.url,
+    datePublished: SITE.sitePublishedAt,
+    dateModified: guide.updatedAt,
+    section: `新手指南 · ${guide.category}`,
+  }),
+];
+---
+
+<PortalLayout
+  title={guide.seoTitle}
+  description={guide.description}
+  canonicalPath={guide.url}
+  ogType="article"
+  datePublished={SITE.sitePublishedAt}
+  dateModified={guide.updatedAt}
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '新手指南', url: '/guide/' },
+    { name: guide.shortTitle, url: guide.url },
+  ]}
+  schemas={schemas}
+>
+  <article class="portal-box article-prose">
+    <span class="portal-kicker">新手使用指南 · {guide.category}</span>
+    <h1>{guide.title}</h1>
+
+    <div class="article-meta-bar">
+      <span>编辑团队：飞机场 2027 编辑部</span>
+      <span>发布日期：{SITE.sitePublishedAt}</span>
+      <span>最近核对：{guide.updatedAt}</span>
+      <span>所属栏目：<a href="/guide/">新手指南</a></span>
+    </div>
+
+    <div class="industry-clarification">
+      <strong>导读摘要：</strong>{guide.summary}
+    </div>
+
+    {
+      guide.sections.map((sec) => (
+        <section>
+          <h2>{sec.heading}</h2>
+          {sec.paragraphs.map((p) => (
+            <p>{p}</p>
+          ))}
+          {sec.bullets && (
+            <ul>
+              {sec.bullets.map((b) => (
+                <li>{b}</li>
+              ))}
+            </ul>
+          )}
+          {sec.table && (
+            <div class="table-scroll">
+              <table class="portal-table">
+                <thead>
+                  <tr>
+                    {sec.table.headers.map((h) => (
+                      <th>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {sec.table.rows.map((r) => (
+                    <tr>
+                      {r.map((c) => (
+                        <td>{c}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      ))
+    }
+
+    <section style="margin-top: 28px; padding-top: 18px; border-top: 2px solid var(--border-color);">
+      <h3>相关配套阅读与工具入口</h3>
+      <ul>
+        {guide.relatedLinks.map((lnk) => (
+          <li>
+            <a href={lnk.href}>{lnk.label}</a>
+          </li>
+        ))}
+      </ul>
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-color);">
+        <div>
+          {prevGuide ? (
+            <a href={prevGuide.url}>← 上一篇教程：{prevGuide.shortTitle}</a>
+          ) : (
+            <a href="/guide/">← 返回新手指南目录</a>
+          )}
+        </div>
+        <div>
+          {nextGuide ? (
+            <a href={nextGuide.url}>下一篇教程：{nextGuide.shortTitle} →</a>
+          ) : (
+            <a href="/guide/">返回新手指南目录 →</a>
+          )}
+        </div>
+      </div>
+    </section>
+  </article>
+</PortalLayout>

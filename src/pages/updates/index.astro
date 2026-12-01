@@ -1,0 +1,150 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import airports from '../../data/airports.json';
+import { getPublishedArticles } from '../../lib/articles';
+import { GUIDES } from '../../data/guides';
+import { SITE } from '../../lib/site';
+import { buildWebPageSchema } from '../../lib/seo';
+
+const articles = getPublishedArticles();
+const totalPlansCount = airports.reduce((sum, b) => sum + b.plans.length, 0);
+
+const pageTitle = '2027机场资料更新日志：34家品牌价格核对、版本记录与历史异常归档｜飞机场';
+const pageDesc =
+  '飞机场2027资料库更新日志：记录34家网络机场品牌档案的修订时间、V2.0至V2.2版本变更、灵动云60节点历史延迟档案、22篇原创文章扩充及待复核事项。';
+
+const schemas = [
+  buildWebPageSchema({
+    title: pageTitle,
+    description: pageDesc,
+    url: '/updates/',
+    datePublished: SITE.sitePublishedAt,
+    dateModified: '2026-12-01',
+  }),
+];
+---
+
+<PortalLayout
+  title={pageTitle}
+  description={pageDesc}
+  canonicalPath="/updates/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '最新动态', url: '/updates/' },
+  ]}
+  schemas={schemas}
+>
+  <section class="portal-box">
+    <span class="portal-kicker">资料库版本追踪 · 真实时间戳与修订说明</span>
+    <h1>机场资料更新日志与历史异常归档</h1>
+    <p>
+      为保障搜索引擎与读者能够追溯每一项套餐价格与技术描述的时间有效性，本页完整公示飞机场 2027 门户的母档修订记录、历史事件说明及全站 34 家档案的版本状态。本站绝不将历史资料伪装成「今日实时测速」。
+    </p>
+  </section>
+
+  <section class="portal-box">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>一、近期重要资料库更新记录</h2>
+    </div>
+    <div class="table-scroll">
+      <table class="portal-table">
+        <thead>
+          <tr>
+            <th>更新日期</th>
+            <th>涉及范围</th>
+            <th>版本 / 类型</th>
+            <th>具体变更与编辑处理说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>2026-12-01</strong></td>
+            <td>文章中心与全站渲染</td>
+            <td>内容扩充至 {articles.length} 篇</td>
+            <td>保留原有 12 篇并新增 10 大类别深度原创文章（总计 {articles.length} 篇原创 ＋ {GUIDES.length} 篇指南），上线 10 大类别筛选、搜索、文章目录（TOC）、FAQ 结构化数据及 24 家优惠码一键复制表；全站 81 页通过可见正文零代码泄漏核验。</td>
+          </tr>
+          <tr>
+            <td><strong>2026-12-01</strong></td>
+            <td>首页与编辑推荐榜</td>
+            <td>首页升级与 TOP 12 同步</td>
+            <td>上线「2027九大核心机场精选推荐」3×3 专区与「关于飞机场2027 · 机场推荐与选购价值」模块，同步全站 01–12 编辑推荐序列，全站数据区切换为动态读取（{airports.length} 家品牌、{totalPlansCount} 条报价）。</td>
+          </tr>
+          <tr>
+            <td><strong>2026-11-30</strong></td>
+            <td>#01 灵动云节点档案</td>
+            <td>LDY-LAT-20261129-01</td>
+            <td>新增灵动云全球节点测试与网络性能报告模块，收录 2026-11-29 官方客户端 60 个节点延迟分布、联通宽带 Cloudflare 历史测速图及 4 张脱敏测速原图，并在全站卡片加入轻量性能摘要。</td>
+          </tr>
+          <tr>
+            <td><strong>2026-11-30</strong></td>
+            <td>全站门户架构</td>
+            <td>Classic Portal ONE 1.0</td>
+            <td>完成 {airports.length} 家品牌独立档案页、{totalPlansCount} 条套餐对比筛选表与 {GUIDES.length} 篇新手专题教程上线，启用全站中文排版检测与 IndexNow 更新机制。</td>
+          </tr>
+          <tr>
+            <td><strong>2026-11-28</strong></td>
+            <td>#01 灵动云</td>
+            <td>档案 V2.2</td>
+            <td>按委托方要求更新内部档案审核状态标记为「已核实（委托方指定标记）」；同步保留历史价格参考属性、证据边界及 Clash 与第三方订阅统一通过官方客服渠道咨询的发布口径。</td>
+          </tr>
+          <tr>
+            <td><strong>2026-11-28</strong></td>
+            <td>#02–#18 共 17 家品牌</td>
+            <td>档案 V2.0 迁移</td>
+            <td>将 2026-11-27 旧版档案统一升级为 36 章节母档结构，保留 10 月中旬至 11 月公开报价差异记录，更新委托方本轮指定推广链接。</td>
+          </tr>
+          <tr>
+            <td><strong>2026-11-28</strong></td>
+            <td>#19–#34 共 16 家新收录品牌</td>
+            <td>档案 V2.0 新建</td>
+            <td>基于 2026 年 10–11 月公开历史记录新建星岛梦、光速云、极连云、光年梯、宇宙云、二猫云、一翻云、边缘节点、可信云、速界、快狸、榴莲云、闪电云、环球云、神行云、云界云共 16 份标准档案。</td>
+          </tr>
+          <tr>
+            <td><strong>2026-11-17（历史归档）</strong></td>
+            <td>#01 灵动云历史记录</td>
+            <td>历史事件备忘</td>
+            <td>档案记录委托方此前曾提供 2026-11-17 故障补偿活动码 <code>bc888</code>（7折），因未提供现行适用期限，本站明确归入「历史活动，不作为当前可用券发布」。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="portal-box">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>二、34 家品牌档案当前版本与核对状态一览</h2>
+    </div>
+    <div class="table-scroll">
+      <table class="portal-table">
+        <thead>
+          <tr>
+            <th>编号</th>
+            <th>品牌名称</th>
+            <th>档案版本</th>
+            <th>核对日期</th>
+            <th>档案审核状态</th>
+            <th>收录报价数</th>
+            <th>冲突标注数</th>
+            <th>查看档案</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            airports.map((b) => (
+              <tr>
+                <td>#{b.orderCode}</td>
+                <td><a href={b.url}><strong>{b.brandName}</strong></a></td>
+                <td>V{b.revision}</td>
+                <td>{b.updatedAt}</td>
+                <td>{b.reviewStatus}</td>
+                <td>{b.plans.length} 条</td>
+                <td>{b.highlights.conflictPlanCount > 0 ? `${b.highlights.conflictPlanCount} 条差异` : '0'}</td>
+                <td><a href={b.url}>进入详情</a></td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</PortalLayout>

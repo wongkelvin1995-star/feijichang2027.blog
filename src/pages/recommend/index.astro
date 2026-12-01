@@ -1,0 +1,362 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import airports from '../../data/airports.json';
+import { SITE } from '../../lib/site';
+import { buildWebPageSchema, buildFaqSchema } from '../../lib/seo';
+
+const pageTitle = '2027机场推荐：网络机场哪个好？按预算与流量场景分类指南｜飞机场';
+const pageDesc =
+  '2027网络机场推荐与选购标准：基于34家机场品牌真实历史档案，按小额月付试水、多周期阶梯订阅、轻量年付小包、一次性总量备用与高容量办公五类真实需求拆解候选方案，拒绝虚假排行榜。';
+
+// Top 12 Editorial Recommended Order (01 灵动云 -> 12 全球云)
+const top12Brands = airports.slice(0, 12).map((b) => {
+  const minAnnual = b.plans
+    .filter((p) => p.cycle === '年付' && p.totalPrice !== null)
+    .sort((x, y) => (x.totalPrice ?? 999999) - (y.totalPrice ?? 999999))[0];
+  const annualTotal = minAnnual?.totalPrice ?? null;
+  return {
+    brand: b,
+    displayName: b.brandId === 'flyv' ? 'FLYV（飞V）' : b.brandName,
+    annualTotal,
+    annualMonthlyEq: annualTotal !== null ? (annualTotal / 12).toFixed(2) : null,
+  };
+});
+
+// Categorize purely by verifiable product-structure attributes from MD archives
+const multiCycleBrands = airports.filter(
+  (a) => a.highlights.hasQuarter && a.highlights.hasHalfYear && a.highlights.hasAnnual
+);
+
+const entryMonthlyBrands = airports
+  .filter((a) => a.highlights.minMonthlyPrice !== null && a.highlights.minMonthlyPrice <= 20)
+  .slice(0, 10);
+
+const oneTimePackBrands = airports.filter((a) => a.highlights.hasOneTimePack);
+
+const highQuotaBrands = airports.filter((a) =>
+  a.highlights.monthlyGbList.some((gb) => gb >= 1000)
+);
+
+const recommendFaqs = [
+  {
+    question: '为什么飞机场 2027 不发布「全网第一」「满分五星」的机场排行榜？',
+    answer:
+      '因为网络代理服务的实际速度与稳定性高度依赖用户所在地运营商（电信、联通、移动）、所处时段及目标节点负载。在没有统一多地多运营商长期自动拨测日志的前提下，任何主观打分或名次排序都容易误导消费者。按预算、周期和流量结构分类更符合理性选购逻辑。',
+  },
+  {
+    question: '第一次购买网络机场，推荐优先选月付还是年付？',
+    answer:
+      '建议优先选择最低档位的常规月付套餐进行 1 至 2 周的本地验证，重点测试日常晚间 20:00–23:00 的网页响应、常用客户端兼容性以及流量倍率消耗，确认体验符合预期后再评估更长周期。',
+  },
+  {
+    question: '年付几十元的小流量包适合什么人群？',
+    answer:
+      '仅适合只查资料、收发文字消息且能接受预付风险的轻度用户。下单前务必核对第 04 章标注的流量刷新口径——部分品牌年付 60GB–70GB 存在「每 30 天刷新」与「全年累计总量」两种历史说法，二者单位成本相差可达 12 倍。',
+  },
+  {
+    question: '不限时一次性流量包比包月更划算吗？',
+    answer:
+      '一次性容量包的每 GB 理论单价通常显著高于常规月付套餐（例如历史记录常见 ¥0.60–¥1.46/GB，而常规月付多在 ¥0.10–¥0.20/GB）。它仅适合一年只用几次、不想每月浪费固定月租的低频备用场景，且购买前须确认账号休眠及停运风险。',
+  },
+];
+
+const schemas = [
+  buildWebPageSchema({
+    title: pageTitle,
+    description: pageDesc,
+    url: '/recommend/',
+    datePublished: SITE.sitePublishedAt,
+    dateModified: SITE.dataUpdatedAt,
+  }),
+  buildFaqSchema(recommendFaqs),
+];
+---
+
+<PortalLayout
+  title={pageTitle}
+  description={pageDesc}
+  canonicalPath="/recommend/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '机场推荐', url: '/recommend/' },
+  ]}
+  schemas={schemas}
+>
+  <section class="portal-box">
+    <span class="portal-kicker">2027 选购决策专栏 · 场景化分类而非主观打分</span>
+    <h1>2027 网络机场推荐：机场哪个好与按需求分类选购指南</h1>
+    <p>
+      面对数十家名称各异的网络代理订阅服务（俗称「机场」，非民航机场），「机场哪个好」并没有脱离使用场景的唯一答案。网页查阅、跨国远程协作、高清流媒体播放与低频备用应急对<strong>月度额度、付款周期、协议兼容与预付风险</strong>的要求截然不同。
+    </p>
+    <div class="industry-clarification">
+      <strong>编辑推荐方法声明：</strong>以下 01–12 为本站编辑推荐顺序（不代表统一多地实测性能排名，不打虚假星级），后续分组依据 34 份品牌档案中可查证的<strong>套餐价格结构、流量梯度与周期设计</strong>归类；点击任一品牌可查阅其已知局限、历史口径冲突与 20 条问答。
+    </div>
+  </section>
+
+  <!-- TOP 12 编辑推荐完整序列 -->
+  <section class="portal-box" id="top-12-ranking">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>2027 核心机场编辑推荐顺序（TOP 01–12）</h2>
+      <a href="/brands/">查看全部 34 家目录 →</a>
+    </div>
+    <p class="text-muted" style="margin-bottom: 10px;">
+      严格保持 01 灵动云、02 暮光加速、03 微风网络、04 飞猫云、05 大佬云、06 FLYV、07 浪网、08 隐形人、09 梯子云、10 无忧、11 Firefly（飞为）、12 全球云的编辑推荐序列，其余 22 家品牌按档案顺序收录于全站品牌大全：
+    </p>
+    <div class="table-scroll" style="margin-bottom: 0;">
+      <table class="portal-table">
+        <thead>
+          <tr>
+            <th>推荐排名</th>
+            <th>机场品牌</th>
+            <th>年付参考总价</th>
+            <th>年付折月参考</th>
+            <th>真实月付起价</th>
+            <th>历史优惠码</th>
+            <th>快速直达</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            top12Brands.map((item) => (
+              <tr>
+                <td>
+                  <span class:list={['tag', item.brand.order === 1 && 'tag-accent']}>
+                    TOP {item.brand.orderCode}
+                  </span>
+                </td>
+                <td><a href={item.brand.url}><strong>{item.displayName}</strong></a></td>
+                <td><strong>{item.annualTotal !== null ? `¥${item.annualTotal}/年` : '见档案'}</strong></td>
+                <td style="color: var(--accent-primary); font-weight: 700;">
+                  {item.annualMonthlyEq !== null ? `¥${item.annualMonthlyEq}/月` : '见档案'}
+                </td>
+                <td>{item.brand.highlights.minMonthlyPrice !== null ? `¥${item.brand.highlights.minMonthlyPrice}/月起` : '见档案'}</td>
+                <td>{item.brand.coupons.shortCell}</td>
+                <td>
+                  <a href={item.brand.url}>品牌档案</a> ·{' '}
+                  <a
+                    href={item.brand.affiliateUrl}
+                    target="_blank"
+                    rel="sponsored nofollow noopener noreferrer"
+                  >
+                    官网注册
+                  </a>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 选购四步标准 -->
+  <section class="portal-box">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>一、2027 选择网络机场的五项核查标准</h2>
+      <a href="/guide/how-to-choose/">阅读完整选购教程 →</a>
+    </div>
+    <div class="grid-2">
+      <div class="portal-card">
+        <div>
+          <h3 class="card-title">1. 先算真实月流量，不盲目追高额度</h3>
+          <p class="text-muted" style="margin-top: 6px;">
+            纯文字与代码协作通常每月 30–80GB 足够；每日观看 1080P/4K 视频或同步大型仓库则往往需要 200–500GB。购买 1500GB 却只用 100GB，实际每 GB 成本反而成倍增加。
+          </p>
+        </div>
+      </div>
+      <div class="portal-card">
+        <div>
+          <h3 class="card-title">2. 区分「整期实付」与「折合月均」</h3>
+          <p class="text-muted" style="margin-top: 6px;">
+            宣传页常见的「低至 ¥8/月」几乎都是年付整期总价除以 12 的核算值，不能单月购买。首单建议优先选 ¥15–¥25 的常规单月套餐试水，控制试错成本。
+          </p>
+        </div>
+      </div>
+      <div class="portal-card">
+        <div>
+          <h3 class="card-title">3. 分清「按月刷新」与「一次性总量包」</h3>
+          <p class="text-muted" style="margin-top: 6px;">
+            周期套餐每 30 天或自然月重置额度；一次性流量包用完即止，不会每月自动恢复。同时需留意高倍率专线节点（如 2x、3x 计费）对额度的加速消耗。
+          </p>
+        </div>
+      </div>
+      <div class="portal-card">
+        <div>
+          <h3 class="card-title">4. 核实客户端接入方式与退款边界</h3>
+          <p class="text-muted" style="margin-top: 6px;">
+            部分品牌主打自有客户端，第三方软件（如 Clash 系列、Shadowrocket）支持条件以官方最新客服说明为准；付款前务必确认是否支持退款或补差升级。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 场景一：多周期梯度完整候选 -->
+  <section class="portal-box">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>二、多周期与容量梯度完整的代表性品牌（共 {multiCycleBrands.length} 家）</h2>
+      <span class="tag">覆盖月付 / 季付 / 半年付 / 年付</span>
+    </div>
+    <p>
+      以下品牌在公开历史档案中同时具备月付、季付、半年付与年付报价记录，容量梯度从百 GB 级延伸至 500GB–1500GB 级，便于用户先按单月测试、后续按需核对长周期折算成本：
+    </p>
+    <div class="grid-2">
+      {
+        multiCycleBrands.slice(0, 8).map((b) => (
+          <article class="portal-card">
+            <div>
+              <div class="tag-row" style="margin-bottom: 6px;">
+                <span class="tag tag-accent">归档 #{b.orderCode}</span>
+                <span class="tag">{b.reviewStatus}</span>
+              </div>
+              <h3 class="card-title"><a href={b.url}>{b.brandName}</a></h3>
+              <p class="text-muted" style="margin-top: 6px;">{b.highlights.shortIntro}</p>
+              <ul style="padding-left: 1.1rem; margin: 8px 0 0 0; font-size: 0.875rem;">
+                <li><strong>入门月付参考：</strong>{b.highlights.minMonthlyLabel}</li>
+                <li><strong>年付档参考：</strong>{b.highlights.minAnnualLabel}</li>
+                <li><strong>主要月额度：</strong>{b.highlights.mainQuotaTiers}</li>
+                <li><strong>优惠码记录：</strong>{b.coupons.summaryStatus}</li>
+              </ul>
+              {b.brandId === 'lingdongyun' && (
+                <div style="margin-top: 8px; padding: 6px 8px; background: var(--bg-alt); border-left: 2px solid var(--accent-crimson); font-size: 0.8rem;">
+                  <span><strong>测速指标：</strong>60节点 / 5地区 / 最低10ms / 平均41.8ms</span>
+                  <div>
+                    <a href="/brands/lingdongyun/#node-latency-report" style="color: var(--accent-crimson); font-weight: 600;">
+                      查看完整节点测速报告 →
+                    </a>
+                  </div>
+                </div>
+              )}
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <a href={b.url} class="btn btn-primary">阅读 {b.brandName} 档案</a>
+              <a href={b.affiliateUrl} target="_blank" rel="sponsored nofollow noopener noreferrer" class="btn btn-outline">
+                查看品牌价格
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- 场景二：¥20及以下小额月付试水候选 -->
+  <section class="portal-box">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>三、历史常规月付起价 ≤ ¥20 的入门试水候选</h2>
+      <span class="tag">适合首次小额验证连接与延迟</span>
+    </div>
+    <p>
+      对于尚未测试本地宽带兼容性的新用户，从历史常规月付 ¥20 以内的基础档入手能有效降低预付风险。注意核对各家起始月流量（常见 80GB–150GB/月）与结算页当期实价：
+    </p>
+    <div class="table-scroll">
+      <table class="portal-table">
+        <thead>
+          <tr>
+            <th>归档号</th>
+            <th>品牌名称</th>
+            <th>历史入门月付参考</th>
+            <th>支持周期范围</th>
+            <th>优惠码状态</th>
+            <th>完整档案</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            entryMonthlyBrands.map((b) => (
+              <tr>
+                <td>#{b.orderCode}</td>
+                <td><a href={b.url}><strong>{b.brandName}</strong></a></td>
+                <td>{b.highlights.minMonthlyLabel}</td>
+                <td>{b.supportedCycles.join('、')}</td>
+                <td>{b.coupons.shortCell}</td>
+                <td><a href={b.url}>查看优缺点与风险</a></td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 场景三：含一次性流量包记录的品牌 -->
+  <section class="portal-box">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>四、收录一次性总量包（不限时流量包）记录的品牌（共 {oneTimePackBrands.length} 家）</h2>
+      <span class="tag">适合低频备用 · 须核实服务条款</span>
+    </div>
+    <p>
+      如果你平时很少使用代理连接，仅在临时检索文献或出差应急时需要备用通道，可研究下列含有一次性总量包历史报价的品牌。请特别注意部分品牌不同来源对总量包 GB 数存在冲突记载，下单前必须核对结算页面：
+    </p>
+    <div class="table-scroll">
+      <table class="portal-table">
+        <thead>
+          <tr>
+            <th>归档号</th>
+            <th>品牌名称</th>
+            <th>一次性总量包历史报价摘要</th>
+            <th>常规月付对照</th>
+            <th>档案入口</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            oneTimePackBrands.slice(0, 14).map((b) => (
+              <tr>
+                <td>#{b.orderCode}</td>
+                <td><a href={b.url}><strong>{b.brandName}</strong></a></td>
+                <td>{b.highlights.oneTimeSummary}</td>
+                <td>{b.highlights.minMonthlyLabel}</td>
+                <td><a href={b.url}>核对详情</a></td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 场景四：1000GB及以上高容量办公下载候选 -->
+  <section class="portal-box">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>五、含 1000GB/月 及以上高容量档位的品牌（共 {highQuotaBrands.length} 家）</h2>
+      <span class="tag">适合重度影音与大体积数据同步</span>
+    </div>
+    <p>
+      针对多设备家庭、高清视频流或开发镜像下载等高消耗场景，以下品牌在历史价目中列有 1000GB–2000GB/月档位。提醒：高容量不等于高并发或允许共享转售，购买前请查阅各档案第 22 章「设备限制」。
+    </p>
+    <div class="grid-3">
+      {
+        highQuotaBrands.slice(0, 9).map((b) => (
+          <div class="portal-card">
+            <div>
+              <h3 class="card-title"><a href={b.url}>#{b.orderCode} {b.brandName}</a></h3>
+              <p class="text-muted" style="margin-top: 6px;">月度容量梯度：{b.highlights.mainQuotaTiers}</p>
+              {b.highlights.maxMonthlyLabel && (
+                <p style="font-size: 0.875rem; margin-top: 6px;">高档参考：{b.highlights.maxMonthlyLabel}</p>
+              )}
+            </div>
+            <a href={b.url} class="btn btn-outline">查阅高容量档详情</a>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="portal-box">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>六、机场推荐与选购常见问题</h2>
+    </div>
+    <div class="faq-list">
+      {
+        recommendFaqs.map((f) => (
+          <div class="faq-item">
+            <div class="faq-q">问：{f.question}</div>
+            <div class="faq-a">答：{f.answer}</div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</PortalLayout>

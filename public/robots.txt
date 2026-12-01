@@ -1,0 +1,7 @@
+User-agent: Bingbot
+Allow: /
+
+User-agent: *
+Allow: /
+
+Sitemap: https://feijichang2027.blog/sitemap.xml

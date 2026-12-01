@@ -1,0 +1,105 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Sidebar from '../components/Sidebar.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { SITE } from '../lib/site';
+import { buildCanonical, buildBreadcrumbSchema, type BreadcrumbItem } from '../lib/seo';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  ogType?: 'website' | 'article';
+  datePublished?: string;
+  dateModified?: string;
+  breadcrumbs?: BreadcrumbItem[];
+  schemas?: Record<string, unknown>[];
+  withSidebar?: boolean;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  ogType = 'website',
+  datePublished = SITE.sitePublishedAt,
+  dateModified = SITE.dataUpdatedAt,
+  breadcrumbs = [],
+  schemas = [],
+  withSidebar = true,
+  noindex = false,
+} = Astro.props;
+
+const canonicalUrl = buildCanonical(canonicalPath);
+const ogImageUrl = `${SITE.domain}/images/og-cover.svg`;
+
+const allSchemas = [
+  ...(breadcrumbs.length > 0 ? [buildBreadcrumbSchema(breadcrumbs)] : []),
+  ...schemas,
+];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {noindex ? (
+      <meta name="robots" content="noindex, follow" />
+    ) : (
+      <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+    )}
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+
+    <!-- Open Graph -->
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:alt" content="飞机场 2027 网络机场品牌资料与选购指南门户" />
+
+    <!-- Publishing & Modification Timestamps -->
+    <meta property="article:published_time" content={datePublished} />
+    <meta property="article:modified_time" content={dateModified} />
+
+    {
+      allSchemas.map((schemaObj) => (
+        <script type="application/ld+json" set:html={JSON.stringify(schemaObj)} />
+      ))
+    }
+  </head>
+  <body>
+    <Header currentPath={canonicalPath} />
+    <Breadcrumbs items={breadcrumbs} />
+
+    <main id="main-content" class="portal-container">
+      {
+        withSidebar ? (
+          <div class="portal-two-col">
+            <div class="portal-main-col">
+              <slot />
+            </div>
+            <Sidebar />
+          </div>
+        ) : (
+          <div style="margin-top: 24px; margin-bottom: 44px;">
+            <slot />
+          </div>
+        )
+      }
+    </main>
+
+    <Footer />
+  </body>
+</html>

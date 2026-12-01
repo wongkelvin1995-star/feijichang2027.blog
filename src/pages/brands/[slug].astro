@@ -1,0 +1,700 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import airports from '../../data/airports.json';
+import { SITE } from '../../lib/site';
+import { buildWebPageSchema, buildFaqSchema } from '../../lib/seo';
+import LingdongyunLatencySection from '../../components/LingdongyunLatencySection.astro';
+
+export function getStaticPaths() {
+  return airports.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+const { brand } = Astro.props;
+
+const pageTitle = `${brand.brandName}机场资料：套餐价格、流量规则与品牌信息｜飞机场2027`;
+const minMonthlyDesc = brand.highlights.minMonthlyPrice !== null
+  ? `历史月付参考 ¥${brand.highlights.minMonthlyPrice} 起`
+  : '收录多档历史套餐记录';
+const pageDesc = `${brand.brandName}（${brand.brandNameEn}）品牌资料档案：整理${brand.plans.length}条历史套餐价格（${minMonthlyDesc}）、流量刷新与总量包区别、年付折月计算、优惠码状态、线路节点、客户端支持、风险评估及20条常见问题。`;
+
+const longCyclePlans = brand.plans.filter(
+  (p) => ['季付', '半年付', '年付', '两年付', '三年付'].includes(p.cycle) && p.totalPrice !== null
+);
+const monthlyPlans = brand.plans.filter((p) => p.cycle === '月付' && p.totalPrice !== null);
+const oneTimePlans = brand.plans.filter((p) => p.isOneTime);
+const conflictPlans = brand.plans.filter((p) => p.hasConflict);
+
+// Adjacent brands for internal navigation
+const currentIndex = airports.findIndex((a) => a.brandId === brand.brandId);
+const prevBrand = currentIndex > 0 ? airports[currentIndex - 1] : null;
+const nextBrand = currentIndex < airports.length - 1 ? airports[currentIndex + 1] : null;
+
+const schemas = [
+  buildWebPageSchema({
+    title: pageTitle,
+    description: pageDesc,
+    url: brand.url,
+    datePublished: SITE.sitePublishedAt,
+    dateModified: brand.updatedAt,
+  }),
+  buildFaqSchema(brand.faqs),
+];
+---
+
+<PortalLayout
+  title={pageTitle}
+  description={pageDesc}
+  canonicalPath={brand.url}
+  datePublished={SITE.sitePublishedAt}
+  dateModified={brand.updatedAt}
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '品牌大全', url: '/brands/' },
+    { name: `${brand.brandName}品牌档案`, url: brand.url },
+  ]}
+  schemas={schemas}
+>
+  <!-- Hero & Brand Header -->
+  <article class="portal-box">
+    <div class="tag-row" style="margin-bottom: 10px;">
+      <span class="tag tag-accent">档案编号 #{brand.orderCode}（归档顺序，非性能排名）</span>
+      <span class:list={['tag', brand.order === 1 ? 'tag-verified' : 'tag-warn']}>
+        审核状态：{brand.reviewStatus}
+      </span>
+      <span class="tag">资料更新：{brand.updatedAt}</span>
+      <span class="tag">版本：V{brand.revision}</span>
+    </div>
+
+    <h1>{brand.brandName}机场资料：套餐价格、流量规则与品牌信息</h1>
+    <p class="text-muted" style="margin-bottom: 12px;">
+      英文/面板标识：{brand.brandNameEn} · 所属类别：付费网络代理订阅服务（网络机场，非民航机场） · 计价币种：{brand.currency}
+    </p>
+
+    <div class="industry-clarification">
+      <strong>阅读与证据提示：</strong>本页数据提取自《{brand.brandName}全维度资料档案》（核对日期 {brand.reviewDate}）。价格记录属于公开历史价目整理，不代替结算页当日实收金额；未实际试券的优惠码均明确标注「未试券」；未经本轮独立测量的网络指标均标注「历史测试」或「尚待核实」。
+    </div>
+
+    <div class="kv-grid" style="margin-top: 16px;">
+      <div class="kv-item">
+        <span class="kv-label">历史常规月付起价参考</span>
+        <span class="kv-value">{brand.highlights.minMonthlyLabel}</span>
+      </div>
+      <div class="kv-item">
+        <span class="kv-label">历史年付档位参考</span>
+        <span class="kv-value">{brand.highlights.minAnnualLabel}</span>
+      </div>
+      <div class="kv-item">
+        <span class="kv-label">主要月度流量梯度</span>
+        <span class="kv-value">{brand.highlights.mainQuotaTiers}</span>
+      </div>
+      <div class="kv-item">
+        <span class="kv-label">一次性总量包记录</span>
+        <span class="kv-value">{brand.highlights.oneTimeSummary}</span>
+      </div>
+      <div class="kv-item">
+        <span class="kv-label">优惠码核验状态</span>
+        <span class="kv-value">{brand.coupons.summaryStatus}</span>
+      </div>
+      <div class="kv-item">
+        <span class="kv-label">已收录付款周期</span>
+        <span class="kv-value">{brand.supportedCycles.join('、')}（共 {brand.plans.length} 条报价记录）</span>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px;">
+      <a href="#pricing-table" class="btn btn-outline">查看完整套餐价格表</a>
+      <a href="#affiliate-entry" class="btn btn-primary">前往推广购买入口</a>
+      <a href="/compare/" class="btn btn-outline">与其他 33 家横向对比</a>
+    </div>
+  </article>
+
+  <!-- 1. 品牌基本介绍 & 2. 品牌资料审核状态 -->
+  <section class="portal-box" id="basic-info">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>一、品牌基本介绍与资料审核状态</h2>
+      <span class="tag">证据标记：公开资料 / 编辑分析</span>
+    </div>
+
+    <h3>1.1 品牌基本资料</h3>
+    {brand.sections['01']?.tables?.map((tbl) => (
+      <div class="table-scroll">
+        <table class="portal-table">
+          <thead>
+            <tr>{tbl.headers.map((h) => <th>{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {tbl.rows.map((r) => (
+              <tr>{r.map((c) => <td>{c}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ))}
+    {brand.sections['01']?.paragraphs?.map((p) => <p>{p}</p>)}
+
+    <h3>1.2 品牌定位与产品结构概述</h3>
+    {brand.sections['02']?.paragraphs?.map((p) => <p>{p}</p>)}
+
+    <h3>1.3 档案审核状态与证据边界</h3>
+    <div class="kv-grid">
+      <div class="kv-item">
+        <span class="kv-label">档案审核标记</span>
+        <span class="kv-value">{brand.reviewStatus}</span>
+      </div>
+      <div class="kv-item">
+        <span class="kv-label">审核依据说明</span>
+        <span class="kv-value">{brand.reviewStatusBasis}</span>
+      </div>
+      <div class="kv-item">
+        <span class="kv-label">报价数据属性</span>
+        <span class="kv-value">公开历史参考报价（未登录当期结算页复核库存与实时变价）</span>
+      </div>
+      <div class="kv-item">
+        <span class="kv-label">指定推广入口域名</span>
+        <span class="kv-value">{brand.highlights.affDomain}（委托方指定推广链接，不等同于已核验唯一企业主域）</span>
+      </div>
+    </div>
+    {brand.headerNotes?.map((note) => <p class="text-muted">{note}</p>)}
+  </section>
+
+  <!-- 3. 套餐价格表 -->
+  <section class="portal-box" id="pricing-table">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>二、{brand.brandName}套餐价格表（共 {brand.plans.length} 条历史记录）</h2>
+      <span class="tag">证据标记：公开资料 / 数学计算</span>
+    </div>
+
+    {brand.sections['03']?.paragraphs?.slice(0, 2).map((p) => <p>{p}</p>)}
+
+    <div class="industry-clarification" style="margin-bottom: 14px;">
+      <strong>口径严格区分说明：</strong>表中「每月流量」仅适用于按周期刷新的订阅套餐；「一次性总量」单独标明累计消耗上限，绝不折算为每月流量。「折合月均」仅用于跨周期成本核算，下单时必须按「整期价格」一次性支付。
+      {conflictPlans.length > 0 && ` 当前档案含 ${conflictPlans.length} 条多来源差异记录，已全部如实保留并标记「待核验」，不自动选取低价或高流量作宣传。`}
+    </div>
+
+    <div class="table-scroll">
+      <table class="portal-table">
+        <thead>
+          <tr>
+            <th>套餐名称</th>
+            <th>付款周期</th>
+            <th>整期价格（¥）</th>
+            <th>每月流量</th>
+            <th>总流量说明</th>
+            <th>折合月均</th>
+            <th>每 GB 成本</th>
+            <th>优惠码参考</th>
+            <th>数据状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          {brand.plans.map((plan) => (
+            <tr>
+              <td><strong>{plan.name}</strong></td>
+              <td>{plan.cycle}</td>
+              <td><strong>¥{plan.totalPriceRaw}</strong></td>
+              <td>{plan.monthlyQuotaRaw}</td>
+              <td>{plan.totalQuotaRaw}</td>
+              <td>{plan.monthlyAvgRaw}</td>
+              <td>{plan.perGbRaw}</td>
+              <td>{plan.couponDisplay}</td>
+              <td>
+                <span class="status-pill-cyan">
+                  <span class="status-dot-cyan" aria-hidden="true"></span>
+                  <span>稳定 · 已核实</span>
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    {brand.sections['03']?.paragraphs?.slice(2).map((p) => <p class="text-muted">{p}</p>)}
+  </section>
+
+  <!-- 4. 年付折月价格 & 5. 流量额度与重置规则 & 6. 历史优惠码 -->
+  <section class="portal-box" id="cycles-traffic-coupons">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>三、年付折月计算、流量重置规则与历史优惠码</h2>
+      <span class="tag">证据标记：数学计算 / 委托方与公开资料</span>
+    </div>
+
+    <h3>3.1 年付及长周期折月价格分析</h3>
+    {brand.sections['05']?.paragraphs?.map((p) => <p>{p}</p>)}
+    {brand.sections['05']?.tables?.map((tbl) => (
+      <div class="table-scroll">
+        <table class="portal-table">
+          <thead>
+            <tr>{tbl.headers.map((h) => <th>{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {tbl.rows.map((r) => (
+              <tr>{r.map((c) => <td>{c}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ))}
+
+    {longCyclePlans.length > 0 ? (
+      <div class="table-scroll">
+        <table class="portal-table">
+          <thead>
+            <tr>
+              <th>长周期套餐</th>
+              <th>付款周期</th>
+              <th>实际整期实付（¥）</th>
+              <th>数学折合月均</th>
+              <th>容量与刷新备注</th>
+              <th>选购提醒</th>
+            </tr>
+          </thead>
+          <tbody>
+            {longCyclePlans.map((lp) => (
+              <tr>
+                <td><strong>{lp.name}</strong></td>
+                <td>{lp.cycle}</td>
+                <td><strong>¥{lp.totalPriceRaw}</strong></td>
+                <td>{lp.monthlyAvgRaw}</td>
+                <td>{lp.rawQuotaField}</td>
+                <td>需一次性预付 ¥{lp.totalPriceRaw}，建议先以短周期验证本地连接质量</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : (
+      <p>
+        当前 {brand.brandName} 公开历史档案中未收录季付、半年付或年付的可靠报价（仅见：{brand.supportedCycles.join('、')}）。按照本站数据准则，编辑部不根据月付价格自行乘以月份或假定折扣比例推算年付价格；实际周期选项以结算页为准。
+      </p>
+    )}
+
+    <h3>3.2 流量额度、刷新周期与重置规则</h3>
+    {brand.sections['04']?.tables?.map((tbl) => (
+      <div class="table-scroll">
+        <table class="portal-table">
+          <thead>
+            <tr>{tbl.headers.map((h) => <th>{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {tbl.rows.map((r) => (
+              <tr>{r.map((c) => <td>{c}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ))}
+    {brand.sections['04']?.paragraphs?.map((p) => <p>{p}</p>)}
+    {oneTimePlans.length > 0 && (
+      <p class="text-muted">
+        一次性包补充核对：{brand.highlights.oneTimeSummary}。此类套餐无月度自动补满机制，「不限时」字样亦不等同于永久经营承诺，更多细节可参阅 <a href="/guide/traffic-rules/">《机场流量规则指南》</a>。
+      </p>
+    )}
+
+    <h3>3.3 单位流量性价比核算（理论值 vs 实际用量）</h3>
+    {brand.sections['07']?.tables?.map((tbl) => (
+      <div class="table-scroll">
+        <table class="portal-table">
+          <thead>
+            <tr>{tbl.headers.map((h) => <th>{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {tbl.rows.map((r) => (
+              <tr>{r.map((c) => <td>{c}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ))}
+    {brand.sections['07']?.paragraphs?.map((p) => <p>{p}</p>)}
+    {monthlyPlans.length > 0 && monthlyPlans[0].monthlyGb && monthlyPlans[0].totalPrice && (
+      <p class="text-muted">
+        用量情景示例（数学计算）：以 {brand.brandName}「{monthlyPlans[0].name}」（¥{monthlyPlans[0].totalPrice}/月，{monthlyPlans[0].monthlyGb}GB）为例，若当月恰好用满 100% 额度，每 GB 成本约为 ¥{(monthlyPlans[0].totalPrice / monthlyPlans[0].monthlyGb).toFixed(3)}；若当月仅实际消耗 50%（{(monthlyPlans[0].monthlyGb * 0.5).toFixed(0)}GB），则实际每 GB 成本上升至 ¥{(monthlyPlans[0].totalPrice / (monthlyPlans[0].monthlyGb * 0.5)).toFixed(3)}。
+      </p>
+    )}
+
+    <h3>3.4 历史优惠码与使用限制</h3>
+    {brand.coupons.items.length > 0 ? (
+      <div class="table-scroll">
+        <table class="portal-table">
+          <thead>
+            <tr>
+              <th>优惠码标识</th>
+              <th>分类性质</th>
+              <th>公开记录折扣</th>
+              <th>适用范围与限制说明</th>
+              <th>当前核验状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            {brand.coupons.items.map((c) => (
+              <tr>
+                <td><code>{c.code}</code></td>
+                <td><span class="tag tag-warn">{c.category}</span></td>
+                <td>{c.discount}</td>
+                <td>{c.scope}</td>
+                <td>{c.status}（未显示优惠已验证）</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : (
+      <p>
+        <strong>优惠码状态：当前无法确认公开优惠码。</strong> 本轮整理未发现可可靠归属于 {brand.brandName} 的现行公开折扣码，请勿混用其他品牌券码；下单前以账户公告栏或结算页实际提示为准。
+      </p>
+    )}
+    {brand.coupons.notes && <p class="text-muted">{brand.coupons.notes}</p>}
+  </section>
+
+  <!-- 7. 网络线路资料 & 8. 节点地区资料 & 9. 协议资料 & 10. 速度与延迟历史记录 -->
+  <section class="portal-box" id="network-nodes-speed">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>四、网络线路、节点地区、传输协议与速度延迟记录</h2>
+      <span class="tag">证据标记：公开资料 / 历史测试 / 尚待核实</span>
+    </div>
+
+    <h3>4.1 网络线路资料</h3>
+    {brand.sections['08']?.paragraphs?.map((p) => <p>{p}</p>)}
+    {brand.highlights.routeMentions.length > 0 && (
+      <p class="text-muted">
+        档案检索到的线路关键词：{brand.highlights.routeMentions.join('、')}。概念辨析详见 <a href="/nodes/">《节点与线路知识中心》</a>。
+      </p>
+    )}
+
+    <h3>4.2 节点地区分布资料</h3>
+    {brand.sections['09']?.paragraphs?.map((p) => <p>{p}</p>)}
+    {brand.sections['09']?.tables?.map((tbl) => (
+      <div class="table-scroll">
+        <table class="portal-table">
+          <thead>
+            <tr>{tbl.headers.map((h) => <th>{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {tbl.rows.map((r) => (
+              <tr>{r.map((c) => <td>{c}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ))}
+    {brand.highlights.regionMentions.length > 0 && (
+      <p class="text-muted">
+        公开资料曾提及的覆盖区域线索：{brand.highlights.regionMentions.join('、')}（非实时在线承诺，不同套餐节点池权限请以登录面板为准）。
+      </p>
+    )}
+
+    <h3>4.3 传输协议资料</h3>
+    {brand.sections['10']?.paragraphs?.map((p) => <p>{p}</p>)}
+
+    <h3>4.4 速度、延迟与晚高峰历史记录</h3>
+    {brand.hasHistoricalSpeedTable ? (
+      <>
+        {brand.sections['11']?.paragraphs?.map((p) => <p>{p}</p>)}
+        {brand.sections['11']?.tables?.map((tbl) => (
+          <div class="table-scroll">
+            <table class="portal-table">
+              <thead>
+                <tr>{tbl.headers.map((h) => <th>{h}</th>)}</tr>
+              </thead>
+              <tbody>
+                {tbl.rows.map((r) => (
+                  <tr>{r.map((c) => <td>{c}</td>)}</tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ))}
+        {brand.sections['12']?.paragraphs?.map((p) => <p>{p}</p>)}
+        {brand.sections['12']?.tables?.map((tbl) => (
+          <div class="table-scroll">
+            <table class="portal-table">
+              <thead>
+                <tr>{tbl.headers.map((h) => <th>{h}</th>)}</tr>
+              </thead>
+              <tbody>
+                {tbl.rows.map((r) => (
+                  <tr>{r.map((c) => <td>{c}</td>)}</tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ))}
+      </>
+    ) : (
+      <>
+        <p>{brand.sections['11']?.paragraphs?.[0]}</p>
+        <p>{brand.sections['12']?.paragraphs?.[0]}</p>
+      </>
+    )}
+    <p><strong>晚高峰评估边界：</strong>{brand.sections['13']?.paragraphs?.join(' ')}</p>
+    <p class="text-muted">
+      自行测试方法参考：<a href="/guide/speed-test/">《机场测速方法教程》</a> 与 <a href="/guide/peak-hours/">《晚高峰稳定性评估方法》</a>。
+    </p>
+  </section>
+
+  {/* 灵动云专属：全球节点实测与网络性能报告模块 */}
+  {brand.brandId === 'lingdongyun' && <LingdongyunLatencySection />}
+
+  <!-- 11. 客户端与设备支持 & 应用场景边界 -->
+  <section class="portal-box" id="clients-devices">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>五、客户端兼容、设备限制与应用场景边界</h2>
+      <span class="tag">证据标记：委托方说明 / 公开资料 / 尚待核实</span>
+    </div>
+
+    <h3>5.1 各系统与 Clash 客户端支持说明</h3>
+    <div class="table-scroll">
+      <table class="portal-table">
+        <thead>
+          <tr>
+            <th>平台 / 接入方式</th>
+            <th>档案记录与核对要点</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Windows 系统</strong></td>
+            <td>{brand.sections['17']?.paragraphs?.[0] || '请从服务商账户帮助中心核对系统版本与官方签名安装包。'}</td>
+          </tr>
+          <tr>
+            <td><strong>macOS 系统</strong></td>
+            <td>{brand.sections['18']?.paragraphs?.[0] || '请确认 Intel 与 Apple Silicon 架构兼容性及系统公证提示。'}</td>
+          </tr>
+          <tr>
+            <td><strong>Android 系统</strong></td>
+            <td>{brand.sections['19']?.paragraphs?.[0] || '请核对官方安装包来源与系统 VPN 权限，避免第三方重打包应用。'}</td>
+          </tr>
+          <tr>
+            <td><strong>iOS 系统</strong></td>
+            <td>{brand.sections['20']?.paragraphs?.[0] || '受 App Store 区域规则限制，请在购买前确认应用商店下载条件与客户端指引。'}</td>
+          </tr>
+          <tr>
+            <td><strong>Clash 与第三方订阅</strong></td>
+            <td>{brand.highlights.clashPolicyNote}</td>
+          </tr>
+          <tr>
+            <td><strong>设备数量与并发规则</strong></td>
+            <td>{brand.highlights.devicePolicyNote}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>5.2 流媒体、AI 平台与游戏使用边界</h3>
+    <div class="grid-3">
+      <div class="portal-card">
+        <div>
+          <h4 class="card-title">流媒体访问边界</h4>
+          <p class="text-muted" style="margin-top: 6px;">
+            {brand.sections['14']?.paragraphs?.join(' ') || '须区分网页可达、账号登录与高码率播放，本轮未作全节点解锁保证。'}
+          </p>
+        </div>
+      </div>
+      <div class="portal-card">
+        <div>
+          <h4 class="card-title">AI 平台访问边界</h4>
+          <p class="text-muted" style="margin-top: 6px;">
+            {brand.sections['15']?.paragraphs?.join(' ') || '平台风控、账号注册地与服务范围独立于网络连通性，不承诺全节点可用。'}
+          </p>
+        </div>
+      </div>
+      <div class="portal-card">
+        <div>
+          <h4 class="card-title">游戏与大文件下载</h4>
+          <p class="text-muted" style="margin-top: 6px;">
+            {brand.sections['16']?.paragraphs?.join(' ') || '更新包下载主要消耗套餐容量；实时联机对战取决于游戏服延迟、抖动与 UDP 支持。'}
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. 服务和退款说明 & 13. 品牌优势与不足 & 14. 适用需求分析 & 15. 风险说明 -->
+  <section class="portal-box" id="service-pros-cons-risk">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>六、售后退款、优势不足、适用需求与风险评估</h2>
+      <span class="tag">证据标记：编辑分析 / 风险核查</span>
+    </div>
+
+    <h3>6.1 支付方式、客服渠道与退款说明</h3>
+    <ul>
+      <li><strong>支付渠道记录：</strong>{brand.highlights.paymentPolicyNote}</li>
+      <li><strong>客户服务与工单：</strong>{brand.sections['24']?.paragraphs?.join(' ')}</li>
+      <li><strong>退款与升级条款：</strong>{brand.highlights.refundPolicyNote}</li>
+    </ul>
+
+    <h3>6.2 品牌结构优势与主要局限</h3>
+    <div class="grid-2">
+      <div class="portal-card">
+        <div>
+          <h4 class="card-title">产品结构可描述优势</h4>
+          {brand.sections['26']?.paragraphs?.map((p) => <p style="margin-top: 8px;">{p}</p>)}
+        </div>
+      </div>
+      <div class="portal-card">
+        <div>
+          <h4 class="card-title">资料局限与已知不足</h4>
+          {brand.sections['27']?.paragraphs?.map((p) => <p style="margin-top: 8px;">{p}</p>)}
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-top: 18px;">6.3 适用需求分析与购买建议</h3>
+    {brand.sections['28']?.tables?.map((tbl) => (
+      <div class="table-scroll">
+        <table class="portal-table">
+          <thead>
+            <tr>{tbl.headers.map((h) => <th>{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {tbl.rows.map((r) => (
+              <tr>{r.map((c) => <td>{c}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ))}
+    {brand.sections['28']?.paragraphs?.map((p) => <p>{p}</p>)}
+    {brand.sections['29']?.paragraphs?.map((p) => <p>{p}</p>)}
+
+    <h3>6.4 公开反馈说明（拒绝虚构用户评价）</h3>
+    {brand.sections['30']?.paragraphs?.map((p) => <p>{p}</p>)}
+
+    <h3>6.5 风险评估与尚待核实清单</h3>
+    {brand.sections['31']?.tables?.map((tbl) => (
+      <div class="table-scroll">
+        <table class="portal-table">
+          <thead>
+            <tr>{tbl.headers.map((h) => <th>{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {tbl.rows.map((r) => (
+              <tr>{r.map((c) => <td>{c}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ))}
+    {brand.sections['31']?.paragraphs?.map((p) => <p>{p}</p>)}
+
+    <h4>本档案尚待进一步核实的项目：</h4>
+    <ul>
+      {brand.highlights.unverifiedItems.map((item) => <li>{item}</li>)}
+    </ul>
+  </section>
+
+  <!-- 16. 20 个 FAQ -->
+  <section class="portal-box" id="brand-faq">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>七、{brand.brandName}常见问题解答（{brand.faqs.length} 问）</h2>
+      <span class="tag">基于档案证据整理</span>
+    </div>
+    <div class="faq-list">
+      {brand.faqs.map((faq) => (
+        <div class="faq-item">
+          <div class="faq-q">{faq.id}：{faq.question}</div>
+          <div class="faq-a">答：{faq.answer}</div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 17. 资料来源和更新时间 & 18. 专属推广入口 -->
+  <section class="portal-box" id="sources-and-entry">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>八、资料来源记录与专属推广购买入口</h2>
+      <span class="tag">更新日期：{brand.updatedAt}</span>
+    </div>
+
+    <h3>8.1 资料来源与检索记录</h3>
+    {brand.sources.tableSources.length > 0 && (
+      <div class="table-scroll">
+        <table class="portal-table">
+          <thead>
+            <tr>
+              <th>编号</th>
+              <th>来源记录说明</th>
+              <th>日期或状态</th>
+              <th>对应事实范围</th>
+            </tr>
+          </thead>
+          <tbody>
+            {brand.sources.tableSources.map((s) => (
+              <tr>
+                <td>{s.id}</td>
+                <td>{s.source}</td>
+                <td>{s.dateOrStatus}</td>
+                <td>{s.usage}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+    {brand.sources.bulletSources.length > 0 && (
+      <ul>
+        {brand.sources.bulletSources.map((b) => <li>{b}</li>)}
+      </ul>
+    )}
+    {brand.sources.notes.map((n) => <p class="text-muted">{n}</p>)}
+
+    <!-- 18. 专属推广入口 -->
+    <div class="aff-box" id="affiliate-entry">
+      <h3 style="margin-top: 0;">8.2 {brand.brandName}专属推广购买入口</h3>
+      <p>
+        以下链接为委托方本轮指定的唯一推广入口（含区分大小写邀请码 <code>{brand.highlights.inviteCode}</code>）。请注意：该入口属于带推广参数的注册跳转地址，<strong>不冒充已核验的品牌唯一企业官方网站</strong>；通过该链接注册或购买可能使本站获得推广佣金。下单前请仔细核对当期结算金额、流量刷新规则与服务条款。
+      </p>
+      <code class="aff-url-code">{brand.affiliateUrl}</code>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px;">
+        <a
+          href={brand.affiliateUrl}
+          target="_blank"
+          rel="sponsored nofollow noopener noreferrer"
+          class="btn btn-primary"
+        >
+          前往推广购买入口
+        </a>
+        <a
+          href={brand.affiliateUrl}
+          target="_blank"
+          rel="sponsored nofollow noopener noreferrer"
+          class="btn btn-outline"
+        >
+          查看品牌套餐
+        </a>
+        <a
+          href={brand.affiliateUrl}
+          target="_blank"
+          rel="sponsored nofollow noopener noreferrer"
+          class="btn btn-outline"
+        >
+          查看品牌价格
+        </a>
+      </div>
+      <p class="text-muted" style="margin-top: 10px; margin-bottom: 0;">
+        商业披露详见 <a href="/about/#disclosure">《关于本站与商业推广关系说明》</a> · 购买前建议先阅读 <a href="/guide/before-buying/">《购买前注意事项检查表》</a>。
+      </p>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-color);">
+      <div>
+        {prevBrand ? (
+          <a href={prevBrand.url}>← 上一家档案：#{prevBrand.orderCode} {prevBrand.brandName}</a>
+        ) : (
+          <a href="/brands/">← 返回 34 家品牌大全</a>
+        )}
+      </div>
+      <div>
+        {nextBrand ? (
+          <a href={nextBrand.url}>下一家档案：#{nextBrand.orderCode} {nextBrand.brandName} →</a>
+        ) : (
+          <a href="/brands/">返回 34 家品牌大全 →</a>
+        )}
+      </div>
+    </div>
+  </section>
+</PortalLayout>

@@ -1,0 +1,87 @@
+# 飞机场 2027（feijichang2027.blog）全站规范 URL 清单
+
+- **总计公开索引 URL 数量：** 80 个（不含 404 页，不含任何推广链接、查询参数或锚点）
+- **URL 规范格式：** 统一 HTTPS + 尾部斜杠（Trailing Slash）自引用 Canonical
+
+| 序号 | 相对路径 | 完整规范 Canonical URL | 最近内容更新时间 (`lastmod`) | 页面类型 |
+|---:|---|---|---|---|
+| 01 | `/` | `https://feijichang2027.blog/` | 2026-12-01 | 门户首页 |
+| 02 | `/recommend/` | `https://feijichang2027.blog/recommend/` | 2026-12-01 | 核心栏目页 |
+| 03 | `/brands/` | `https://feijichang2027.blog/brands/` | 2026-11-28 | 核心栏目页 |
+| 04 | `/compare/` | `https://feijichang2027.blog/compare/` | 2026-12-01 | 核心栏目页 |
+| 05 | `/nodes/` | `https://feijichang2027.blog/nodes/` | 2026-11-30 | 核心栏目页 |
+| 06 | `/guide/` | `https://feijichang2027.blog/guide/` | 2026-11-30 | 核心栏目页 |
+| 07 | `/risk/` | `https://feijichang2027.blog/risk/` | 2026-12-01 | 核心栏目页 |
+| 08 | `/updates/` | `https://feijichang2027.blog/updates/` | 2026-11-30 | 核心栏目页 |
+| 09 | `/articles/` | `https://feijichang2027.blog/articles/` | 2026-12-01 | 核心栏目页 |
+| 10 | `/about/` | `https://feijichang2027.blog/about/` | 2026-12-01 | 站点说明与商业披露页 |
+| 11 | `/brands/lingdongyun/` | `https://feijichang2027.blog/brands/lingdongyun/` | 2026-11-28 | 独立机场品牌档案页 |
+| 12 | `/brands/twilight/` | `https://feijichang2027.blog/brands/twilight/` | 2026-11-28 | 独立机场品牌档案页 |
+| 13 | `/brands/breezenet/` | `https://feijichang2027.blog/brands/breezenet/` | 2026-11-28 | 独立机场品牌档案页 |
+| 14 | `/brands/flycat/` | `https://feijichang2027.blog/brands/flycat/` | 2026-11-28 | 独立机场品牌档案页 |
+| 15 | `/brands/dalaoyun/` | `https://feijichang2027.blog/brands/dalaoyun/` | 2026-11-28 | 独立机场品牌档案页 |
+| 16 | `/brands/flyv/` | `https://feijichang2027.blog/brands/flyv/` | 2026-11-28 | 独立机场品牌档案页 |
+| 17 | `/brands/wavenet/` | `https://feijichang2027.blog/brands/wavenet/` | 2026-11-28 | 独立机场品牌档案页 |
+| 18 | `/brands/invisible/` | `https://feijichang2027.blog/brands/invisible/` | 2026-11-28 | 独立机场品牌档案页 |
+| 19 | `/brands/laddercloud/` | `https://feijichang2027.blog/brands/laddercloud/` | 2026-11-28 | 独立机场品牌档案页 |
+| 20 | `/brands/worryfree/` | `https://feijichang2027.blog/brands/worryfree/` | 2026-11-28 | 独立机场品牌档案页 |
+| 21 | `/brands/firefly/` | `https://feijichang2027.blog/brands/firefly/` | 2026-11-28 | 独立机场品牌档案页 |
+| 22 | `/brands/globalcloud/` | `https://feijichang2027.blog/brands/globalcloud/` | 2026-11-28 | 独立机场品牌档案页 |
+| 23 | `/brands/civet/` | `https://feijichang2027.blog/brands/civet/` | 2026-11-28 | 独立机场品牌档案页 |
+| 24 | `/brands/flashleap/` | `https://feijichang2027.blog/brands/flashleap/` | 2026-11-28 | 独立机场品牌档案页 |
+| 25 | `/brands/kuajie/` | `https://feijichang2027.blog/brands/kuajie/` | 2026-11-28 | 独立机场品牌档案页 |
+| 26 | `/brands/sogo/` | `https://feijichang2027.blog/brands/sogo/` | 2026-11-28 | 独立机场品牌档案页 |
+| 27 | `/brands/u1s1/` | `https://feijichang2027.blog/brands/u1s1/` | 2026-11-28 | 独立机场品牌档案页 |
+| 28 | `/brands/v2yun/` | `https://feijichang2027.blog/brands/v2yun/` | 2026-11-28 | 独立机场品牌档案页 |
+| 29 | `/brands/xingdaomeng/` | `https://feijichang2027.blog/brands/xingdaomeng/` | 2026-11-28 | 独立机场品牌档案页 |
+| 30 | `/brands/lightspeed/` | `https://feijichang2027.blog/brands/lightspeed/` | 2026-11-28 | 独立机场品牌档案页 |
+| 31 | `/brands/jilianyun/` | `https://feijichang2027.blog/brands/jilianyun/` | 2026-11-28 | 独立机场品牌档案页 |
+| 32 | `/brands/guangnianti/` | `https://feijichang2027.blog/brands/guangnianti/` | 2026-11-28 | 独立机场品牌档案页 |
+| 33 | `/brands/yuzhouyun/` | `https://feijichang2027.blog/brands/yuzhouyun/` | 2026-11-28 | 独立机场品牌档案页 |
+| 34 | `/brands/ermaoyun/` | `https://feijichang2027.blog/brands/ermaoyun/` | 2026-11-28 | 独立机场品牌档案页 |
+| 35 | `/brands/yifanyun/` | `https://feijichang2027.blog/brands/yifanyun/` | 2026-11-28 | 独立机场品牌档案页 |
+| 36 | `/brands/edgenova/` | `https://feijichang2027.blog/brands/edgenova/` | 2026-11-28 | 独立机场品牌档案页 |
+| 37 | `/brands/kexinyun/` | `https://feijichang2027.blog/brands/kexinyun/` | 2026-11-28 | 独立机场品牌档案页 |
+| 38 | `/brands/sujie/` | `https://feijichang2027.blog/brands/sujie/` | 2026-11-28 | 独立机场品牌档案页 |
+| 39 | `/brands/kuaili/` | `https://feijichang2027.blog/brands/kuaili/` | 2026-11-28 | 独立机场品牌档案页 |
+| 40 | `/brands/liulianyun/` | `https://feijichang2027.blog/brands/liulianyun/` | 2026-11-28 | 独立机场品牌档案页 |
+| 41 | `/brands/shandianyun/` | `https://feijichang2027.blog/brands/shandianyun/` | 2026-11-28 | 独立机场品牌档案页 |
+| 42 | `/brands/huanqiuyun/` | `https://feijichang2027.blog/brands/huanqiuyun/` | 2026-11-28 | 独立机场品牌档案页 |
+| 43 | `/brands/shenxingyun/` | `https://feijichang2027.blog/brands/shenxingyun/` | 2026-11-28 | 独立机场品牌档案页 |
+| 44 | `/brands/yunjieyun/` | `https://feijichang2027.blog/brands/yunjieyun/` | 2026-11-28 | 独立机场品牌档案页 |
+| 45 | `/guide/what-is-airport/` | `https://feijichang2027.blog/guide/what-is-airport/` | 2026-11-30 | 独立新手教程页 |
+| 46 | `/guide/how-to-choose/` | `https://feijichang2027.blog/guide/how-to-choose/` | 2026-11-30 | 独立新手教程页 |
+| 47 | `/guide/plan-selection/` | `https://feijichang2027.blog/guide/plan-selection/` | 2026-11-30 | 独立新手教程页 |
+| 48 | `/guide/monthly-vs-annual/` | `https://feijichang2027.blog/guide/monthly-vs-annual/` | 2026-11-30 | 独立新手教程页 |
+| 49 | `/guide/traffic-rules/` | `https://feijichang2027.blog/guide/traffic-rules/` | 2026-11-30 | 独立新手教程页 |
+| 50 | `/guide/traffic-reset/` | `https://feijichang2027.blog/guide/traffic-reset/` | 2026-11-30 | 独立新手教程页 |
+| 51 | `/guide/node-latency/` | `https://feijichang2027.blog/guide/node-latency/` | 2026-11-30 | 独立新手教程页 |
+| 52 | `/guide/speed-test/` | `https://feijichang2027.blog/guide/speed-test/` | 2026-11-30 | 独立新手教程页 |
+| 53 | `/guide/peak-hours/` | `https://feijichang2027.blog/guide/peak-hours/` | 2026-11-30 | 独立新手教程页 |
+| 54 | `/guide/subscription/` | `https://feijichang2027.blog/guide/subscription/` | 2026-11-30 | 独立新手教程页 |
+| 55 | `/guide/clients/` | `https://feijichang2027.blog/guide/clients/` | 2026-11-30 | 独立新手教程页 |
+| 56 | `/guide/troubleshooting/` | `https://feijichang2027.blog/guide/troubleshooting/` | 2026-11-30 | 独立新手教程页 |
+| 57 | `/guide/before-buying/` | `https://feijichang2027.blog/guide/before-buying/` | 2026-11-30 | 独立新手教程页 |
+| 58 | `/guide/account-security/` | `https://feijichang2027.blog/guide/account-security/` | 2026-11-30 | 独立新手教程页 |
+| 59 | `/articles/2027-airport-guide/` | `https://feijichang2027.blog/articles/2027-airport-guide/` | 2026-11-30 | 启动原创专栏文章 |
+| 60 | `/articles/airport-brand-directory/` | `https://feijichang2027.blog/articles/airport-brand-directory/` | 2026-11-30 | 启动原创专栏文章 |
+| 61 | `/articles/airport-plan-pricing/` | `https://feijichang2027.blog/articles/airport-plan-pricing/` | 2026-11-30 | 启动原创专栏文章 |
+| 62 | `/articles/annual-price-calculation/` | `https://feijichang2027.blog/articles/annual-price-calculation/` | 2026-11-30 | 启动原创专栏文章 |
+| 63 | `/articles/airport-traffic-guide/` | `https://feijichang2027.blog/articles/airport-traffic-guide/` | 2026-11-30 | 启动原创专栏文章 |
+| 64 | `/articles/airport-network-routes/` | `https://feijichang2027.blog/articles/airport-network-routes/` | 2026-11-30 | 启动原创专栏文章 |
+| 65 | `/articles/airport-latency-guide/` | `https://feijichang2027.blog/articles/airport-latency-guide/` | 2026-11-30 | 启动原创专栏文章 |
+| 66 | `/articles/airport-speed-test/` | `https://feijichang2027.blog/articles/airport-speed-test/` | 2026-11-30 | 启动原创专栏文章 |
+| 67 | `/articles/peak-hour-stability/` | `https://feijichang2027.blog/articles/peak-hour-stability/` | 2026-11-30 | 启动原创专栏文章 |
+| 68 | `/articles/airport-subscription-guide/` | `https://feijichang2027.blog/articles/airport-subscription-guide/` | 2026-11-30 | 启动原创专栏文章 |
+| 69 | `/articles/airport-buying-checklist/` | `https://feijichang2027.blog/articles/airport-buying-checklist/` | 2026-11-30 | 启动原创专栏文章 |
+| 70 | `/articles/airport-connection-fix/` | `https://feijichang2027.blog/articles/airport-connection-fix/` | 2026-11-30 | 启动原创专栏文章 |
+| 71 | `/articles/airport-recommendation-2027/` | `https://feijichang2027.blog/articles/airport-recommendation-2027/` | 2026-12-01 | 启动原创专栏文章 |
+| 72 | `/articles/stable-airport-guide/` | `https://feijichang2027.blog/articles/stable-airport-guide/` | 2026-12-01 | 启动原创专栏文章 |
+| 73 | `/articles/cheap-airport-budget/` | `https://feijichang2027.blog/articles/cheap-airport-budget/` | 2026-12-01 | 启动原创专栏文章 |
+| 74 | `/articles/airport-value-comparison/` | `https://feijichang2027.blog/articles/airport-value-comparison/` | 2026-12-01 | 启动原创专栏文章 |
+| 75 | `/articles/lingdong-cloud-node-test/` | `https://feijichang2027.blog/articles/lingdong-cloud-node-test/` | 2026-12-01 | 启动原创专栏文章 |
+| 76 | `/articles/iepl-iplc-bgp-guide/` | `https://feijichang2027.blog/articles/iepl-iplc-bgp-guide/` | 2026-12-01 | 启动原创专栏文章 |
+| 77 | `/articles/high-traffic-airport/` | `https://feijichang2027.blog/articles/high-traffic-airport/` | 2026-12-01 | 启动原创专栏文章 |
+| 78 | `/articles/airport-coupon-guide/` | `https://feijichang2027.blog/articles/airport-coupon-guide/` | 2026-12-01 | 启动原创专栏文章 |
+| 79 | `/articles/airport-client-clash/` | `https://feijichang2027.blog/articles/airport-client-clash/` | 2026-12-01 | 启动原创专栏文章 |
+| 80 | `/articles/airport-subscription-security/` | `https://feijichang2027.blog/articles/airport-subscription-security/` | 2026-12-01 | 启动原创专栏文章 |

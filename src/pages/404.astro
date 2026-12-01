@@ -1,0 +1,25 @@
+---
+import PortalLayout from '../layouts/PortalLayout.astro';
+---
+
+<PortalLayout
+  title="页面未找到（404）｜飞机场2027"
+  description="您访问的页面不存在或路径已变更，请通过飞机场2027门户导航前往34家机场品牌大全、套餐价格对比或新手使用指南。"
+  canonicalPath="/404/"
+  noindex={true}
+>
+  <section class="portal-box">
+    <span class="portal-kicker">HTTP 404 · 页面不存在</span>
+    <h1>抱歉，您访问的页面不存在或地址输入有误</h1>
+    <p>
+      请检查网址拼写是否正确，或直接通过以下核心栏目继续查阅飞机场 2027 的品牌资料与选购教程：
+    </p>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px;">
+      <a href="/" class="btn btn-primary">返回门户首页</a>
+      <a href="/brands/" class="btn btn-outline">浏览 34 家机场品牌大全</a>
+      <a href="/compare/" class="btn btn-outline">查看 491 条套餐价格对比</a>
+      <a href="/guide/" class="btn btn-outline">进入新手使用指南</a>
+      <a href="/articles/" class="btn btn-outline">阅读最新原创文章</a>
+    </div>
+  </section>
+</PortalLayout>

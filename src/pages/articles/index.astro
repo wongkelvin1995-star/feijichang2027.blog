@@ -1,0 +1,258 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import {
+  getPublishedArticles,
+  ARTICLE_FILTER_CATEGORIES,
+} from '../../lib/articles';
+import { GUIDES } from '../../data/guides';
+import { SITE } from '../../lib/site';
+import { buildWebPageSchema, buildItemListSchema } from '../../lib/seo';
+
+const articles = getPublishedArticles();
+// Default display: newest published first (order desc for same date)
+const sortedNewest = [...articles].sort((a, b) => {
+  const dateDiff = b.publishedAt.localeCompare(a.publishedAt);
+  return dateDiff !== 0 ? dateDiff : b.order - a.order;
+});
+
+const categoryCounts = new Map<string, number>();
+for (const cat of ARTICLE_FILTER_CATEGORIES) {
+  categoryCounts.set(cat, articles.filter((a) => a.filterCategory === cat).length);
+}
+
+const latestUpdatedAt =
+  articles
+    .map((a) => a.updatedAt)
+    .sort()
+    .pop() || SITE.sitePublishedAt;
+
+// Featured editorial picks across categories
+const recommendedSlugs = [
+  'airport-recommendation-2027',
+  'lingdong-cloud-node-test',
+  'cheap-airport-budget',
+  'airport-coupon-guide',
+  'iepl-iplc-bgp-guide',
+  'airport-subscription-security',
+];
+const recommendedArticles = recommendedSlugs
+  .map((s) => articles.find((a) => a.slug === s))
+  .filter((a): a is (typeof articles)[number] => Boolean(a));
+
+const pageTitle = '飞机场2027 · 最新原创文章与机场选购指南｜推荐、价格、线路与测速';
+const pageDesc = `飞机场2027阅读中心收录${articles.length}篇深度原创文章与${GUIDES.length}篇新手指南，涵盖综合机场推荐、稳定机场、便宜机场、性价比分析、灵动云节点实测、IEPL/IPLC/BGP线路、大流量套餐、优惠码、客户端与网络安全。`;
+
+const schemas = [
+  buildWebPageSchema({
+    title: pageTitle,
+    description: pageDesc,
+    url: '/articles/',
+    type: 'CollectionPage',
+    datePublished: SITE.sitePublishedAt,
+    dateModified: latestUpdatedAt,
+  }),
+  buildItemListSchema({
+    name: `飞机场2027 · 全部${articles.length}篇原创文章目录`,
+    description: '机场推荐、套餐价格、线路研究、节点实测、客户端使用与网络安全知识专栏。',
+    items: sortedNewest.map((a) => ({ name: a.title, url: a.url })),
+  }),
+];
+---
+
+<PortalLayout
+  title={pageTitle}
+  description={pageDesc}
+  canonicalPath="/articles/"
+  datePublished={SITE.sitePublishedAt}
+  dateModified={latestUpdatedAt}
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '最新文章', url: '/articles/' },
+  ]}
+  schemas={schemas}
+>
+  <!-- 首屏总览 -->
+  <section class="portal-box">
+    <span class="portal-kicker">飞机场 2027 阅读中心 · 共 {articles.length} 篇深度原创 ＋ {GUIDES.length} 篇新手指南</span>
+    <h1>飞机场2027 · 最新原创文章与机场选购指南</h1>
+    <p style="font-size: clamp(0.98rem, 0.95rem + 0.14vw, 1.06rem); color: var(--text-secondary);">
+      机场推荐、套餐价格、线路研究、节点实测、客户端使用与网络安全知识。
+    </p>
+    <p class="text-muted" style="margin-bottom: 0;">
+      全部 {articles.length} 篇专栏长文均严格对齐本站 34 家机场品牌档案与真实历史报价库，拒绝虚构实时测速、拒绝杜撰优惠折扣；所有类别筛选与搜索均在页面前端即时完成，不生成重复抓取链接。
+    </p>
+  </section>
+
+  <!-- 精选相关推荐 -->
+  <section class="portal-box">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>编辑部精选专题推荐</h2>
+      <a href="/guide/">查看全部 {GUIDES.length} 篇新手操作指南 →</a>
+    </div>
+    <div class="grid-3">
+      {
+        recommendedArticles.map((art) => (
+          <article class="portal-card">
+            <div>
+              <div class="tag-row" style="margin-bottom: 6px;">
+                <span class="tag tag-accent">{art.filterCategory}</span>
+                <span class="tag">{art.publishedAt}</span>
+              </div>
+              <h3 class="card-title" style="font-size: 1rem;">
+                <a href={art.url}>{art.title}</a>
+              </h3>
+            </div>
+            <a href={art.url} style="font-size: 0.875rem; font-weight: 600;">阅读全文 →</a>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- 10大类别筛选 + 搜索 + 排序 + 全部文章列表 -->
+  <section class="portal-box" id="article-hub">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>全部原创文章检索中心（共 {articles.length} 篇）</h2>
+      <span id="art-visible-count" class="text-muted">当前显示 {articles.length} / {articles.length} 篇</span>
+    </div>
+
+    <!-- 10大类别筛选栏 + 全部文章 -->
+    <div class="art-cat-bar" role="tablist" aria-label="按文章类别筛选">
+      <button type="button" class="art-cat-pill active" data-cat="all">
+        全部文章（{articles.length}）
+      </button>
+      {
+        ARTICLE_FILTER_CATEGORIES.map((cat) => (
+          <button type="button" class="art-cat-pill" data-cat={cat}>
+            {cat}（{categoryCounts.get(cat) || 0}）
+          </button>
+        ))
+      }
+    </div>
+
+    <!-- 搜索与排序控件 -->
+    <div class="filter-bar">
+      <label for="art-search-input" style="font-weight: 600;">关键词搜索：</label>
+      <input
+        type="search"
+        id="art-search-input"
+        class="filter-input"
+        placeholder="输入标题、关键词或主题（如：灵动云、便宜机场、优惠码、Clash、IEPL）"
+        style="flex: 1; min-width: 220px;"
+      />
+      <label for="art-sort-select" style="font-weight: 600;">排序方式：</label>
+      <select id="art-sort-select" class="filter-select" aria-label="文章排序方式">
+        <option value="newest">最新发布优先</option>
+        <option value="updated">最近更新优先</option>
+        <option value="order">按专栏序号（01 → {articles.length}）</option>
+      </select>
+    </div>
+
+    <!-- 文章卡片网格 -->
+    <div class="grid-2" id="art-cards-grid">
+      {
+        sortedNewest.map((art) => (
+          <article
+            class="portal-card art-card-item"
+            data-cat={art.filterCategory}
+            data-published={art.publishedAt}
+            data-updated={art.updatedAt}
+            data-order={art.order}
+            data-search={`${art.title} ${art.summary} ${art.filterCategory} ${art.category} ${art.keywords.join(' ')}`.toLowerCase()}
+          >
+            <div>
+              <div class="tag-row" style="margin-bottom: 8px;">
+                <span class="tag tag-accent">{art.filterCategory}</span>
+                <span class="tag">发布：{art.publishedAt}</span>
+                <span class="tag">约 {art.charCount} 字</span>
+              </div>
+              <h3 class="card-title">
+                <a href={art.url}>{art.title}</a>
+              </h3>
+              <p class="text-muted" style="margin-top: 8px;">{art.summary}</p>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid var(--border-color);">
+              <span class="text-muted" style="font-size: 0.8rem;">更新：{art.updatedAt}</span>
+              <a href={art.url} class="btn btn-outline" style="padding: 6px 12px; font-size: 0.85rem;">阅读全文 →</a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+    <p id="art-empty-tip" class="text-muted" style="display: none; text-align: center; padding: 24px 0; margin: 0;">
+      未找到匹配该关键词的文章，请尝试切换「全部文章」或更换搜索词。
+    </p>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var catBtns = Array.prototype.slice.call(document.querySelectorAll('.art-cat-pill'));
+      var searchInput = document.getElementById('art-search-input');
+      var sortSelect = document.getElementById('art-sort-select');
+      var grid = document.getElementById('art-cards-grid');
+      var countEl = document.getElementById('art-visible-count');
+      var emptyTip = document.getElementById('art-empty-tip');
+      if (!grid) return;
+
+      var cards = Array.prototype.slice.call(grid.querySelectorAll('.art-card-item'));
+      var activeCat = 'all';
+
+      function applyAll() {
+        var q = searchInput ? (searchInput.value || '').trim().toLowerCase() : '';
+        var sortMode = sortSelect ? sortSelect.value : 'newest';
+
+        var matched = [];
+        cards.forEach(function (card) {
+          var cCat = card.getAttribute('data-cat') || '';
+          var cSearch = card.getAttribute('data-search') || '';
+          var okCat = activeCat === 'all' || cCat === activeCat;
+          var okQuery = !q || cSearch.indexOf(q) !== -1;
+          if (okCat && okQuery) {
+            card.style.display = '';
+            matched.push(card);
+          } else {
+            card.style.display = 'none';
+          }
+        });
+
+        matched.sort(function (a, b) {
+          var oa = parseInt(a.getAttribute('data-order') || '0', 10);
+          var ob = parseInt(b.getAttribute('data-order') || '0', 10);
+          if (sortMode === 'order') return oa - ob;
+          if (sortMode === 'updated') {
+            var ua = a.getAttribute('data-updated') || '';
+            var ub = b.getAttribute('data-updated') || '';
+            return ub.localeCompare(ua) || ob - oa;
+          }
+          var pa = a.getAttribute('data-published') || '';
+          var pb = b.getAttribute('data-published') || '';
+          return pb.localeCompare(pa) || ob - oa;
+        });
+
+        matched.forEach(function (c) {
+          grid.appendChild(c);
+        });
+
+        if (countEl) {
+          countEl.textContent = '当前显示 ' + matched.length + ' / ' + cards.length + ' 篇';
+        }
+        if (emptyTip) {
+          emptyTip.style.display = matched.length === 0 ? 'block' : 'none';
+        }
+      }
+
+      catBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeCat = btn.getAttribute('data-cat') || 'all';
+          catBtns.forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          applyAll();
+        });
+      });
+
+      if (searchInput) searchInput.addEventListener('input', applyAll);
+      if (sortSelect) sortSelect.addEventListener('change', applyAll);
+    })();
+  </script>
+</PortalLayout>

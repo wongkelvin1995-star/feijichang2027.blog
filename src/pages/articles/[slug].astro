@@ -1,0 +1,360 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import airports from '../../data/airports.json';
+import {
+  LINGDONGYUN_LATENCY_REPORT,
+  LINGDONGYUN_SPEED_TESTS,
+  LINGDONGYUN_EVIDENCE_IMAGES,
+} from '../../data/lingdongyun-latency';
+import { getPublishedArticles, renderInlineMarkdown, type PublishedArticle } from '../../lib/articles';
+import { buildArticleSchema, buildFaqSchema } from '../../lib/seo';
+
+export function getStaticPaths() {
+  const articles = getPublishedArticles();
+  return articles.map((article) => ({
+    params: { slug: article.slug },
+    props: { article, allArticles: articles },
+  }));
+}
+
+interface Props {
+  article: PublishedArticle;
+  allArticles: PublishedArticle[];
+}
+
+const { article, allArticles } = Astro.props;
+const idx = allArticles.findIndex((a) => a.slug === article.slug);
+const prevArt = idx > 0 ? allArticles[idx - 1] : null;
+const nextArt = idx < allArticles.length - 1 ? allArticles[idx + 1] : null;
+
+const totalPlansCount = airports.reduce((sum, b) => sum + b.plans.length, 0);
+
+// Special embedded real datasets for specific articles
+const isLingdongTestArticle = article.slug === 'lingdong-cloud-node-test';
+const isCouponGuideArticle = article.slug === 'airport-coupon-guide';
+
+const ldyBrand = airports.find((b) => b.brandId === 'lingdongyun');
+const ldyReport = LINGDONGYUN_LATENCY_REPORT;
+const ldySpeeds = LINGDONGYUN_SPEED_TESTS;
+const ldyImages = LINGDONGYUN_EVIDENCE_IMAGES;
+const maxRegionAvg = Math.max(...ldyReport.regionStats.map((r) => r.avgLatency), 100);
+
+// Extract real coupons for Article #20 interactive copy table
+const couponBrands = airports
+  .filter((b) => b.coupons?.hasCouponRecord)
+  .map((b) => {
+    const codeRaw = b.coupons.shortCell.replace(/（.*?）/g, '').trim();
+    const firstCode = codeRaw.split('/')[0].trim();
+    const sec06 = (b.sections['06']?.paragraphs || []).join(' ');
+    const isLdy = b.brandId === 'lingdongyun';
+    const isFlycat = b.brandId === 'flycat';
+    return {
+      orderCode: b.orderCode,
+      brandName: b.brandId === 'flyv' ? 'FLYV（飞V）' : b.brandName,
+      url: b.url,
+      affiliateUrl: b.affiliateUrl,
+      code: firstCode,
+      discountNote: isLdy
+        ? '历史公开记录 8 折（如拂风 ¥20 → ¥16；穿云/定制/一次性包除外）'
+        : isFlycat
+          ? '第三方公开资料提及新客季付及以上 8 折（未实测核验）'
+          : '未公开明确比例，不得凭券码字面推断折扣，以结算页为准',
+      applicableNote: isLdy
+        ? '拂风/驭浪/破晓/凌霄周期档（排除穿云、定制与一次性包）'
+        : '适用档位、新老客与续费规则以结算页实时提示为准',
+      statusLabel: isLdy ? '公开记录 · 未本轮试券' : '历史活动记录 · 未试券',
+      restrictionBrief: sec06.slice(0, 72) || '请结账时核实新老客限制及有效期。',
+    };
+  });
+
+const schemas: Record<string, unknown>[] = [
+  buildArticleSchema({
+    headline: article.title,
+    description: article.description,
+    url: article.url,
+    datePublished: article.publishedAt,
+    dateModified: article.updatedAt,
+    section: article.filterCategory,
+  }),
+];
+
+if (article.faqs.length > 0) {
+  schemas.push(buildFaqSchema(article.faqs));
+}
+---
+
+<PortalLayout
+  title={article.seoTitle}
+  description={article.description}
+  canonicalPath={article.url}
+  ogType="article"
+  datePublished={article.publishedAt}
+  dateModified={article.updatedAt}
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '最新文章', url: '/articles/' },
+    { name: article.title, url: article.url },
+  ]}
+  schemas={schemas}
+>
+  <article class="portal-box article-prose">
+    <span class="portal-kicker">飞机场 2027 原创专栏 · {article.filterCategory}</span>
+    <h1>{article.title}</h1>
+
+    <div class="article-meta-bar">
+      <span>栏目分类：{article.filterCategory}</span>
+      <span>发布日期：{article.publishedAt}</span>
+      <span>更新日期：{article.updatedAt}</span>
+      <span>正文字数：约 {article.charCount} 汉字</span>
+    </div>
+
+    <div class="industry-clarification">
+      <strong>核心摘要：</strong>{article.summary}
+    </div>
+
+    <!-- 可点击文章目录（TOC） -->
+    {article.toc.length > 0 && (
+      <nav class="article-toc" aria-label="文章章节目录">
+        <div class="article-toc-title">本文内容目录（点击快速跳转）</div>
+        <ol class="article-toc-list">
+          {article.toc.map((item) => (
+            <li>
+              <a href={`#${item.id}`}>{item.text}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
+
+    <!-- 正文结构化渲染（支持安全行内 Markdown） -->
+    {
+      article.blocks.map((blk) => {
+        if (blk.type === 'h2') return <h2 id={blk.id} set:html={renderInlineMarkdown(blk.text)} />;
+        if (blk.type === 'h3') return <h3 set:html={renderInlineMarkdown(blk.text)} />;
+        if (blk.type === 'quote') {
+          return <blockquote class="industry-clarification" set:html={renderInlineMarkdown(blk.text)} />;
+        }
+        if (blk.type === 'ul') {
+          return (
+            <ul>
+              {blk.items?.map((it) => <li set:html={renderInlineMarkdown(it)} />)}
+            </ul>
+          );
+        }
+        if (blk.type === 'ol') {
+          return (
+            <ol>
+              {blk.items?.map((it) => <li set:html={renderInlineMarkdown(it)} />)}
+            </ol>
+          );
+        }
+        if (blk.type === 'table') {
+          return (
+            <div class="table-scroll">
+              <table class="portal-table">
+                <thead>
+                  <tr>{blk.headers?.map((h) => <th set:html={renderInlineMarkdown(h)} />)}</tr>
+                </thead>
+                <tbody>
+                  {blk.rows?.map((r) => (
+                    <tr>{r.map((c) => <td set:html={renderInlineMarkdown(c)} />)}</tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        }
+        return <p set:html={renderInlineMarkdown(blk.text)} />;
+      })
+    }
+
+    <!-- 第17篇专项：灵动云地区延迟可视化柱状图与原始脱敏测速图档 -->
+    {isLingdongTestArticle && (
+      <section style="margin-top: 26px; padding: 18px; background: var(--bg-page); border: 1px solid var(--accent-border); border-top: 3px solid var(--accent-primary);">
+        <h3 style="margin-top: 0; color: var(--accent-primary);">灵动云 2026-11-29 五大地区平均延迟分布图（档案 {ldyReport.archiveCode}）</h3>
+        <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 12px;">
+          数据来源：灵动云官方客户端历史显示延迟记录（2026-11-29，共 60 个节点），属于历史记录快照，不代表当前实时表现。
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px;">
+          {ldyReport.regionStats.map((reg) => (
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 4px;">
+                <span><strong>{reg.region}</strong>（{reg.count} 节点，范围 {reg.minLatency}–{reg.maxLatency} ms）</span>
+                <strong style="color: var(--accent-primary);">平均 {reg.avgLatency} ms</strong>
+              </div>
+              <div style="background: #E5E5E5; height: 10px; border-radius: 3px; overflow: hidden;">
+                <div style={`background: var(--accent-primary); height: 100%; width: ${Math.max((reg.avgLatency / maxRegionAvg) * 100, 8)}%;`} />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <h3 style="margin-top: 16px;">已脱敏原始测速与综合报告图片档案（点击可高清预览）</h3>
+        <p class="text-muted" style="font-size: 0.84rem; margin-bottom: 10px;">
+          以下 4 张图片均已遮盖敏感 IP、账号与订阅凭据，真实测速数值未做修改；宽带测速环境为中国联通宽带与电脑浏览器 Cloudflare 网页测速（{ldySpeeds.map((s) => `${s.region} ${s.date}`).join(' / ')}）。
+        </p>
+        <div class="perf-img-grid">
+          {ldyImages.map((img) => (
+            <figure class="perf-img-card">
+              <a href={img.src} target="_blank" rel="noopener noreferrer" class="perf-img-wrap" title={`预览原图：${img.title}`}>
+                <img src={img.src} alt={img.alt} loading="lazy" decoding="async" />
+              </a>
+              <figcaption class="perf-img-caption">
+                <strong style="color: var(--text-primary); display: block;">{img.title}</strong>
+                <span>{img.date} · {img.source}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+
+        <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px;">
+          <a href="/brands/lingdongyun/#node-latency-report" class="btn btn-primary">查看全部 60 个节点完整测速报告 →</a>
+          <a href="/brands/lingdongyun/" class="btn btn-outline">查看灵动云完整品牌档案</a>
+          {ldyBrand && (
+            <a
+              href={ldyBrand.affiliateUrl}
+              target="_blank"
+              rel="sponsored nofollow noopener noreferrer"
+              class="btn btn-outline"
+            >
+              前往灵动云注册入口
+            </a>
+          )}
+        </div>
+      </section>
+    )}
+
+    <!-- 第20篇专项：全站品牌优惠码一键复制互动总表 -->
+    {isCouponGuideArticle && (
+      <section style="margin-top: 26px; padding: 18px; background: var(--bg-page); border: 1px solid var(--border-color); border-top: 3px solid var(--accent-primary);">
+        <h3 style="margin-top: 0; color: var(--accent-primary);">全站 {couponBrands.length} 家品牌优惠码记录汇总表（支持一键复制）</h3>
+        <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 12px;">
+          以下优惠码均实时读取自本站 34 家品牌档案数据库，统一标明状态与使用边界；未公开比例的券码不作主观推断，结账前请以服务商结算页实扣金额为准。
+        </p>
+        <div class="table-scroll" style="margin-bottom: 0;">
+          <table class="portal-table">
+            <thead>
+              <tr>
+                <th>序号</th>
+                <th>品牌名称</th>
+                <th>历史/公开券码</th>
+                <th>折扣说明</th>
+                <th>状态标记</th>
+                <th>操作与注册入口</th>
+              </tr>
+            </thead>
+            <tbody>
+              {couponBrands.map((c) => (
+                <tr>
+                  <td>#{c.orderCode}</td>
+                  <td><a href={c.url}><strong>{c.brandName}</strong></a></td>
+                  <td>
+                    <code>{c.code}</code>
+                    <button
+                      type="button"
+                      class="coupon-copy-btn"
+                      data-code={c.code}
+                    >
+                      复制
+                    </button>
+                  </td>
+                  <td style="font-size: 0.84rem;">{c.discountNote}</td>
+                  <td><span class="tag">{c.statusLabel}</span></td>
+                  <td>
+                    <a href={c.url}>档案</a> ·{' '}
+                    <a
+                      href={c.affiliateUrl}
+                      target="_blank"
+                      rel="sponsored nofollow noopener noreferrer"
+                    >
+                      注册入口
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )}
+
+    <!-- 主题常见问题 FAQ -->
+    {article.faqs.length > 0 && (
+      <section id="article-faq" style="margin-top: 28px; padding-top: 18px; border-top: 2px solid var(--accent-primary);">
+        <h2 style="margin-top: 0;">常见问题解答（FAQ · {article.faqs.length} 问）</h2>
+        <div class="faq-list">
+          {article.faqs.map((faq) => (
+            <div class="faq-item">
+              <div class="faq-q">问：{faq.question}</div>
+              <div class="faq-a" set:html={`答：${renderInlineMarkdown(faq.answer)}`} />
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section style="margin-top: 28px; padding-top: 18px; border-top: 2px solid var(--border-color);">
+      <h3>站内延伸阅读与核查入口</h3>
+      <ul>
+        {article.relatedLinks.map((lnk) => (
+          <li>
+            <a href={lnk.href}>{lnk.label}</a>
+          </li>
+        ))}
+        <li><a href="/brands/">查阅全部 {airports.length} 家机场独立品牌档案</a></li>
+        <li><a href="/compare/">打开 {totalPlansCount} 条历史套餐价格筛选对比器</a></li>
+      </ul>
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-color);">
+        <div>
+          {prevArt ? (
+            <a href={prevArt.url}>← 上一篇：{prevArt.title}</a>
+          ) : (
+            <a href="/articles/">← 返回文章专栏列表</a>
+          )}
+        </div>
+        <div>
+          {nextArt ? (
+            <a href={nextArt.url}>下一篇：{nextArt.title} →</a>
+          ) : (
+            <a href="/articles/">返回文章专栏列表 →</a>
+          )}
+        </div>
+      </div>
+    </section>
+  </article>
+
+  {isCouponGuideArticle && (
+    <script is:inline>
+      (function () {
+        var btns = document.querySelectorAll('.coupon-copy-btn');
+        btns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var code = btn.getAttribute('data-code') || '';
+            if (!code) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(code).then(function () {
+                var old = btn.textContent;
+                btn.textContent = '已复制';
+                btn.classList.add('copied');
+                setTimeout(function () {
+                  btn.textContent = old;
+                  btn.classList.remove('copied');
+                }, 1600);
+              });
+            } else {
+              var ta = document.createElement('textarea');
+              ta.value = code;
+              document.body.appendChild(ta);
+              ta.select();
+              try { document.execCommand('copy'); } catch (e) {}
+              document.body.removeChild(ta);
+              btn.textContent = '已复制';
+              setTimeout(function () { btn.textContent = '复制'; }, 1600);
+            }
+          });
+        });
+      })();
+    </script>
+  )}
+</PortalLayout>

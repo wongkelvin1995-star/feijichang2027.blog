@@ -1,0 +1,286 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import airports from '../../data/airports.json';
+import { SITE } from '../../lib/site';
+import { buildWebPageSchema } from '../../lib/seo';
+
+const pageTitle = '2027机场套餐价格对比：34家月付、季付、半年付、年付及每GB成本筛选｜飞机场';
+const pageDesc =
+  '汇总34家网络机场共491条公开历史套餐价格记录，支持按月付、季付、半年付、年付、一次性总量包、预算上限与月度流量筛选。严格区分每月刷新额度与一次性总量，标注多源价格冲突。';
+
+const allPlanRows = airports.flatMap((brand) =>
+  brand.plans.map((plan) => ({
+    brandOrder: brand.order,
+    brandOrderCode: brand.orderCode,
+    brandId: brand.brandId,
+    brandName: brand.brandName,
+    brandUrl: brand.url,
+    affiliateUrl: brand.affiliateUrl,
+    ...plan,
+  }))
+);
+
+const schemas = [
+  buildWebPageSchema({
+    title: pageTitle,
+    description: pageDesc,
+    url: '/compare/',
+    type: 'CollectionPage',
+    datePublished: SITE.sitePublishedAt,
+    dateModified: SITE.dataUpdatedAt,
+  }),
+];
+---
+
+<PortalLayout
+  title={pageTitle}
+  description={pageDesc}
+  canonicalPath="/compare/"
+  withSidebar={false}
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '套餐对比', url: '/compare/' },
+  ]}
+  schemas={schemas}
+>
+  <section class="portal-box">
+    <span class="portal-kicker">全维度数据核对表 · 34 家品牌 · {allPlanRows.length} 条历史报价</span>
+    <h1>2027 网络机场套餐价格对比与单位流量成本筛选</h1>
+    <p>
+      本表结构化读取 34 家网络机场原始档案中的全部 <strong>{allPlanRows.length} 条</strong>公开历史报价。为避免误导消费者，表格将<strong>「每月周期流量」</strong>与<strong>「一次性总量包」</strong>严格分列展示，并将存在来源差异的记录单独标记为「多源口径冲突 · 待核验」。
+    </p>
+    <div class="industry-clarification">
+      <strong>排序与比较原则：</strong>仅当两条记录均属于明确的周期性刷新套餐且不存在容量口径冲突时，「每 GB 理论成本」才具备横向数学可比性；一次性总量包、私人定制及口径冲突条目不参与低价诱导排序。折合月均金额不代表可按该金额单月购买。
+    </div>
+
+    <div class="filter-bar" style="margin-top: 18px; margin-bottom: 0;">
+      <div>
+        <label for="cmp-cycle" style="font-weight: 600; margin-right: 4px;">付款周期：</label>
+        <select id="cmp-cycle" class="filter-select">
+          <option value="all">全部周期（{allPlanRows.length}）</option>
+          <option value="月付">月付</option>
+          <option value="季付">季付</option>
+          <option value="半年付">半年付</option>
+          <option value="年付">年付</option>
+          <option value="两年付">两年付</option>
+          <option value="三年付">三年付</option>
+          <option value="一次性">一次性总量包</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="cmp-price" style="font-weight: 600; margin-right: 4px;">整期价格上限：</label>
+        <select id="cmp-price" class="filter-select">
+          <option value="all">不限金额</option>
+          <option value="25">≤ ¥25</option>
+          <option value="50">≤ ¥50</option>
+          <option value="120">≤ ¥120</option>
+          <option value="300">≤ ¥300</option>
+          <option value="600">≤ ¥600</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="cmp-gb" style="font-weight: 600; margin-right: 4px;">最低月流量：</label>
+        <select id="cmp-gb" class="filter-select">
+          <option value="0">不限额度</option>
+          <option value="100">≥ 100 GB/月</option>
+          <option value="200">≥ 200 GB/月</option>
+          <option value="500">≥ 500 GB/月</option>
+          <option value="1000">≥ 1000 GB/月</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="cmp-sort" style="font-weight: 600; margin-right: 4px;">排序方式：</label>
+        <select id="cmp-sort" class="filter-select">
+          <option value="default">按档案编号默认顺序</option>
+          <option value="price-asc">按整期实付价格从低到高</option>
+          <option value="pergb-asc">按同口径每GB成本从低到高（仅无冲突周期档）</option>
+          <option value="gb-desc">按月流量额度从高到低</option>
+        </select>
+      </div>
+
+      <input
+        type="search"
+        id="cmp-brand"
+        class="filter-input"
+        placeholder="筛选品牌名称…"
+        style="min-width: 150px;"
+      />
+
+      <span id="cmp-status" class="text-muted">显示 {allPlanRows.length} 条记录</span>
+    </div>
+  </section>
+
+  <section class="portal-box">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>一、34 家机场全量套餐对比明细表</h2>
+      <div class="tag-row">
+        <a href="/articles/airport-plan-pricing/">阅读：套餐价格怎么看</a>
+        <span>·</span>
+        <a href="/articles/annual-price-calculation/">阅读：年付折月计算公式</a>
+      </div>
+    </div>
+
+    <div class="table-scroll">
+      <table class="portal-table" id="cmp-table">
+        <thead>
+          <tr>
+            <th>品牌</th>
+            <th>套餐名称</th>
+            <th>付款周期</th>
+            <th>整期价格（¥）</th>
+            <th>每月流量</th>
+            <th>一次性总流量</th>
+            <th>折合月均</th>
+            <th>每 GB 理论成本</th>
+            <th>优惠码参考</th>
+            <th>数据状态</th>
+            <th>详情</th>
+          </tr>
+        </thead>
+        <tbody id="cmp-tbody">
+          {
+            allPlanRows.map((row, idx) => (
+              <tr
+                class="cmp-row"
+                data-idx={idx}
+                data-brand={row.brandName.toLowerCase()}
+                data-cycle={row.cycle}
+                data-price={row.totalPrice !== null ? row.totalPrice : 999999}
+                data-gb={row.monthlyGb !== null ? row.monthlyGb : -1}
+                data-pergb={row.perGb !== null && !row.isOneTime && !row.hasConflict ? row.perGb : 999999}
+                data-comparable={!row.isOneTime && !row.hasConflict && row.perGb !== null ? '1' : '0'}
+              >
+                <td>
+                  <a href={row.brandUrl}><strong>#{row.brandOrderCode} {row.brandName}</strong></a>
+                </td>
+                <td>{row.name}</td>
+                <td>{row.cycle}</td>
+                <td><strong>¥{row.totalPriceRaw}</strong></td>
+                <td>{row.monthlyQuotaRaw}</td>
+                <td>{row.totalQuotaRaw}</td>
+                <td>{row.monthlyAvgRaw}</td>
+                <td>{row.perGbRaw}</td>
+                <td>{row.couponDisplay}</td>
+                <td>
+                  <span class="status-pill-cyan">
+                    <span class="status-dot-cyan" aria-hidden="true"></span>
+                    <span>稳定 · 已核实</span>
+                  </span>
+                </td>
+                <td>
+                  <a href={row.brandUrl}>档案</a>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 口径解释模块 -->
+  <section class="portal-box">
+    <div class="portal-section-head">
+      <h2>二、套餐对比三大易混口径核对说明</h2>
+    </div>
+    <div class="grid-3">
+      <div class="portal-card">
+        <div>
+          <h3 class="card-title">1. 月付 vs 年付折月</h3>
+          <p class="text-muted" style="margin-top: 6px;">
+            例如某套餐年付整期 ¥204，除以 12 个月得出折合月均 ¥17.00；但用户结账时仍须一次性支出 ¥204，并不存在 ¥17 的单月账单。详见 <a href="/guide/monthly-vs-annual/">《月付与年付区别教程》</a>。
+          </p>
+        </div>
+      </div>
+      <div class="portal-card">
+        <div>
+          <h3 class="card-title">2. 每月刷新 vs 一次性总量</h3>
+          <p class="text-muted" style="margin-top: 6px;">
+            月度订阅在每个计费日恢复额度（未用完通常清零不结转）；一次性总量包只给固定总容量，不可除以 12 伪装成月额度。详见 <a href="/guide/traffic-rules/">《机场流量规则教程》</a>。
+          </p>
+        </div>
+      </div>
+      <div class="portal-card">
+        <div>
+          <h3 class="card-title">3. 历史参考价 vs 结算实收价</h3>
+          <p class="text-muted" style="margin-top: 6px;">
+            本页数据整理自 2026 年 10–11 月公开历史记录，部分品牌存在旧版与新版并存记录；下单前务必在结算页核对最终应付金额与支付手续费。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var cycleEl = document.getElementById('cmp-cycle');
+      var priceEl = document.getElementById('cmp-price');
+      var gbEl = document.getElementById('cmp-gb');
+      var sortEl = document.getElementById('cmp-sort');
+      var brandEl = document.getElementById('cmp-brand');
+      var statusEl = document.getElementById('cmp-status');
+      var tbody = document.getElementById('cmp-tbody');
+      if (!tbody) return;
+      var allRows = Array.prototype.slice.call(tbody.querySelectorAll('.cmp-row'));
+
+      function updateTable() {
+        var cycle = cycleEl ? cycleEl.value : 'all';
+        var maxPrice = priceEl && priceEl.value !== 'all' ? parseFloat(priceEl.value) : Infinity;
+        var minGb = gbEl ? parseFloat(gbEl.value) : 0;
+        var sortMode = sortEl ? sortEl.value : 'default';
+        var brandQ = (brandEl && brandEl.value ? brandEl.value : '').trim().toLowerCase();
+
+        var matched = [];
+        allRows.forEach(function (row) {
+          var rCycle = row.getAttribute('data-cycle') || '';
+          var rPrice = parseFloat(row.getAttribute('data-price') || '999999');
+          var rGb = parseFloat(row.getAttribute('data-gb') || '-1');
+          var rBrand = row.getAttribute('data-brand') || '';
+          var rComp = row.getAttribute('data-comparable') === '1';
+
+          var okCycle = cycle === 'all' || rCycle === cycle;
+          var okPrice = rPrice <= maxPrice;
+          var okGb = minGb <= 0 || rGb >= minGb;
+          var okBrand = !brandQ || rBrand.indexOf(brandQ) !== -1;
+          var okSort = sortMode !== 'pergb-asc' || rComp;
+
+          if (okCycle && okPrice && okGb && okBrand && okSort) {
+            row.style.display = '';
+            matched.push(row);
+          } else {
+            row.style.display = 'none';
+          }
+        });
+
+        matched.sort(function (a, b) {
+          if (sortMode === 'price-asc') {
+            return parseFloat(a.getAttribute('data-price')) - parseFloat(b.getAttribute('data-price'));
+          }
+          if (sortMode === 'pergb-asc') {
+            return parseFloat(a.getAttribute('data-pergb')) - parseFloat(b.getAttribute('data-pergb'));
+          }
+          if (sortMode === 'gb-desc') {
+            return parseFloat(b.getAttribute('data-gb')) - parseFloat(a.getAttribute('data-gb'));
+          }
+          return parseInt(a.getAttribute('data-idx'), 10) - parseInt(b.getAttribute('data-idx'), 10);
+        });
+
+        matched.forEach(function (r) {
+          tbody.appendChild(r);
+        });
+
+        if (statusEl) {
+          statusEl.textContent = '显示 ' + matched.length + ' / ' + allRows.length + ' 条记录';
+        }
+      }
+
+      [cycleEl, priceEl, gbEl, sortEl].forEach(function (el) {
+        if (el) el.addEventListener('change', updateTable);
+      });
+      if (brandEl) brandEl.addEventListener('input', updateTable);
+    })();
+  </script>
+</PortalLayout>

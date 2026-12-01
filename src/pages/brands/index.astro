@@ -1,0 +1,218 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import airports from '../../data/airports.json';
+import { SITE } from '../../lib/site';
+import { buildWebPageSchema, buildItemListSchema } from '../../lib/seo';
+
+const pageTitle = '2027机场品牌大全：34家网络机场资料档案与目录索引｜飞机场';
+const pageDesc =
+  '飞机场2027收录全部34家中文网络机场品牌独立档案，提供历史月付起价、年付档位、一次性流量包、优惠码状态、资料核对时间与独立详情入口，支持按品牌名称快速检索。';
+
+const totalPlans = airports.reduce((sum, a) => sum + a.plans.length, 0);
+const withCouponCount = airports.filter((a) => a.coupons.hasCouponRecord).length;
+const withOneTimeCount = airports.filter((a) => a.highlights.hasOneTimePack).length;
+
+const schemas = [
+  buildWebPageSchema({
+    title: pageTitle,
+    description: pageDesc,
+    url: '/brands/',
+    type: 'CollectionPage',
+    datePublished: SITE.sitePublishedAt,
+    dateModified: SITE.dataUpdatedAt,
+  }),
+  buildItemListSchema({
+    name: '飞机场2027 · 34家网络机场品牌资料目录',
+    description: '按资料库归档编号排列的34家网络代理订阅品牌档案索引（编号非性能排名）。',
+    items: airports.map((a) => ({
+      name: `${a.orderCode} ${a.brandName}（${a.brandNameEn}）`,
+      url: a.url,
+    })),
+  }),
+];
+---
+
+<PortalLayout
+  title={pageTitle}
+  description={pageDesc}
+  canonicalPath="/brands/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '品牌大全', url: '/brands/' },
+  ]}
+  schemas={schemas}
+>
+  <section class="portal-box">
+    <span class="portal-kicker">品牌资料总库 · 共 34 家独立档案</span>
+    <h1>34 家网络机场品牌资料大全与目录索引</h1>
+    <p>
+      本目录完整收录 34 家网络代理订阅品牌（「网络机场」，非民用航空机场）的独立研究档案，累计整理 <strong>{totalPlans} 条</strong>公开历史报价记录，其中 <strong>{withCouponCount} 家</strong>含有历史或公开优惠码记录（均标注未试券状态），<strong>{withOneTimeCount} 家</strong>收录有一次性总量包记录。
+    </p>
+    <div class="industry-clarification">
+      <strong>编号与排序声明：</strong>编号 01–34 沿用内部母档归档顺序（前 18 家迁移自既有历史档案，后 16 家为公开资料新增整理），<strong>不代表客观速度排名、稳定性名次或编辑部推荐先后</strong>。
+    </div>
+
+    <div class="filter-bar" style="margin-top: 18px; margin-bottom: 0;">
+      <label for="brand-dir-search" style="font-weight: 600;">品牌检索：</label>
+      <input
+        type="search"
+        id="brand-dir-search"
+        class="filter-input"
+        placeholder="输入品牌中文名、英文名或别名（如：灵动云、Firefly、V2云）"
+        style="flex: 1; min-width: 220px;"
+      />
+      <select id="brand-dir-filter" class="filter-select" aria-label="按套餐结构筛选品牌">
+        <option value="all">全部 34 家品牌</option>
+        <option value="annual">含年付历史报价的品牌</option>
+        <option value="onetime">含一次性总量包的品牌</option>
+        <option value="coupon">含公开/历史优惠码记录的品牌</option>
+      </select>
+      <span id="brand-dir-count" class="text-muted">当前显示 34 / 34 家</span>
+    </div>
+  </section>
+
+  <!-- 卡片矩阵 -->
+  <section class="portal-box">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>一、34 家品牌档案卡片索引</h2>
+      <span class="text-muted">点击任一品牌进入 8 大模块完整档案页</span>
+    </div>
+
+    <div class="grid-3" id="brand-dir-grid">
+      {
+        airports.map((brand) => (
+          <article
+            class="portal-card brand-dir-item"
+            data-name={`${brand.brandName} ${brand.brandNameEn} ${brand.brandId}`.toLowerCase()}
+            data-annual={brand.highlights.hasAnnual ? '1' : '0'}
+            data-onetime={brand.highlights.hasOneTimePack ? '1' : '0'}
+            data-coupon={brand.coupons.hasCouponRecord ? '1' : '0'}
+          >
+            <div>
+              <div class="tag-row" style="margin-bottom: 8px;">
+                <span class="tag tag-accent">#{brand.orderCode}</span>
+                <span class="tag">{brand.plans.length} 条报价</span>
+                <span class="tag">{brand.updatedAt}</span>
+              </div>
+              <h3 class="card-title">
+                <a href={brand.url}>
+                  {brand.brandName}
+                  {brand.brandNameEn && brand.brandNameEn !== brand.brandName ? `（${brand.brandNameEn}）` : ''}
+                </a>
+              </h3>
+              <p class="text-muted" style="margin-top: 8px;">{brand.highlights.shortIntro}</p>
+              <ul style="padding-left: 1.1rem; margin: 10px 0 0 0; font-size: 0.875rem; color: var(--text-primary);">
+                <li><strong>历史月付起价：</strong>{brand.highlights.minMonthlyLabel}</li>
+                <li><strong>主要流量档位：</strong>{brand.highlights.mainQuotaTiers}</li>
+                <li><strong>优惠码状态：</strong>{brand.coupons.summaryStatus}</li>
+                <li><strong>审核标记：</strong>{brand.reviewStatus}</li>
+              </ul>
+              {brand.brandId === 'lingdongyun' && (
+                <div style="margin-top: 10px; padding: 8px 10px; background: var(--bg-alt); border-left: 3px solid var(--accent-crimson); font-size: 0.825rem;">
+                  <strong style="color: var(--accent-crimson);">网络性能报告：</strong>
+                  <span>60个历史记录节点 · 5个覆盖地区 · 最低显示延迟10ms · 平均显示延迟41.8ms (2026-11-29)</span>
+                  <div style="margin-top: 4px;">
+                    <a href="/brands/lingdongyun/#node-latency-report" style="color: var(--accent-crimson); font-weight: 600;">
+                      查看完整节点测速报告 →
+                    </a>
+                  </div>
+                </div>
+              )}
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border-color);">
+              <a href={brand.url} class="btn btn-primary" style="flex: 1;">查看完整档案</a>
+              <a
+                href={brand.affiliateUrl}
+                target="_blank"
+                rel="sponsored nofollow noopener noreferrer"
+                class="btn btn-outline"
+              >
+                查看品牌套餐
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- 结构化总表 -->
+  <section class="portal-box">
+    <div class="portal-section-head">
+      <h2>二、34 家机场档案核心字段一览表</h2>
+      <a href="/compare/">前往 491 条全量套餐对比页 →</a>
+    </div>
+    <div class="table-scroll">
+      <table class="portal-table">
+        <thead>
+          <tr>
+            <th>归档号</th>
+            <th>品牌名称</th>
+            <th>历史月付起价</th>
+            <th>历史年付参考</th>
+            <th>主要月流量梯度</th>
+            <th>报价条数</th>
+            <th>优惠码记录</th>
+            <th>档案状态</th>
+            <th>详情页</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            airports.map((b) => (
+              <tr>
+                <td>{b.orderCode}</td>
+                <td>
+                  <a href={b.url}><strong>{b.brandName}</strong></a>
+                </td>
+                <td>{b.highlights.minMonthlyPrice !== null ? `¥${b.highlights.minMonthlyPrice}/月` : '—'}</td>
+                <td>{b.highlights.minAnnualPrice !== null ? `¥${b.highlights.minAnnualPrice}/年` : '未收录'}</td>
+                <td>{b.highlights.mainQuotaTiers}</td>
+                <td>{b.plans.length} 条</td>
+                <td>{b.coupons.shortCell}</td>
+                <td>{b.reviewStatus}</td>
+                <td><a href={b.url}>阅读档案</a></td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var input = document.getElementById('brand-dir-search');
+      var select = document.getElementById('brand-dir-filter');
+      var countEl = document.getElementById('brand-dir-count');
+      var items = Array.prototype.slice.call(document.querySelectorAll('.brand-dir-item'));
+
+      function applyFilter() {
+        var q = (input && input.value ? input.value : '').trim().toLowerCase();
+        var mode = select ? select.value : 'all';
+        var visible = 0;
+        items.forEach(function (el) {
+          var name = el.getAttribute('data-name') || '';
+          var matchName = !q || name.indexOf(q) !== -1;
+          var matchMode = true;
+          if (mode === 'annual') matchMode = el.getAttribute('data-annual') === '1';
+          else if (mode === 'onetime') matchMode = el.getAttribute('data-onetime') === '1';
+          else if (mode === 'coupon') matchMode = el.getAttribute('data-coupon') === '1';
+
+          if (matchName && matchMode) {
+            el.style.display = '';
+            visible++;
+          } else {
+            el.style.display = 'none';
+          }
+        });
+        if (countEl) {
+          countEl.textContent = '当前显示 ' + visible + ' / ' + items.length + ' 家';
+        }
+      }
+
+      if (input) input.addEventListener('input', applyFilter);
+      if (select) select.addEventListener('change', applyFilter);
+    })();
+  </script>
+</PortalLayout>

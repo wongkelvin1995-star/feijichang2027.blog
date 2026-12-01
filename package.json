@@ -1,0 +1,22 @@
+{
+  "name": "feijichang2027-blog",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "飞机场 2027 · Classic Portal ONE 经典传统门户综合旗舰",
+  "scripts": {
+    "parse:data": "node scripts/parse-airports.mjs",
+    "dev": "astro dev",
+    "build": "node scripts/parse-airports.mjs && astro build && node scripts/generate-seo-files.mjs",
+    "preview": "astro preview",
+    "audit:content": "node scripts/audit-content.mjs",
+    "audit:seo": "node scripts/audit-seo.mjs",
+    "audit:links": "node scripts/audit-links.mjs",
+    "audit:fonts": "node scripts/audit-fonts.mjs",
+    "audit:all": "node scripts/audit-content.mjs && node scripts/audit-seo.mjs && node scripts/audit-links.mjs && node scripts/audit-fonts.mjs",
+    "indexnow:submit": "node scripts/indexnow-submit.mjs"
+  },
+  "dependencies": {
+    "astro": "^5.1.0"
+  }
+}

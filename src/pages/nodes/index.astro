@@ -1,0 +1,239 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import airports from '../../data/airports.json';
+import { SITE } from '../../lib/site';
+import { buildWebPageSchema, buildFaqSchema } from '../../lib/seo';
+
+const pageTitle = '机场节点与线路知识：IEPL、IPLC、BGP区别及传输协议核验｜飞机场2027';
+const pageDesc =
+  '系统解析网络机场节点地区、BGP/IEPL/IPLC线路原理、Shadowsocks与VLESS传输协议区别，并汇总34家机场档案中线路宣传、节点截图与历史测速记录的证据核验状态。';
+
+const nodeFaqs = [
+  {
+    question: '套餐宣传写着 IEPL 或 IPLC，就代表晚高峰绝对不卡顿吗？',
+    answer:
+      '不代表。IEPL（以太网专线）与 IPLC（国际私有租用线路）在物理原理上不经过公网国际出口拥塞点，但机场用户使用的是服务商采购后再分配的共享带宽池。如果服务商超售严重、入口带宽不足或落地机房拥塞，晚高峰依然会出现延迟升高与降速。',
+  },
+  {
+    question: 'BGP 线路等于专线吗？',
+    answer:
+      '不等于。BGP（边界网关协议）是互联网自治系统之间动态交换路由信息的标准协议。常说的「BGP 中转」通常指国内入口机房具备多运营商（电信、联通、移动）BGP 接入能力，从而改善跨网访问延迟，但它本身不是跨境内网专线名称。',
+  },
+  {
+    question: '节点延迟（ms）越低，下载速度（Mbps）就一定越快吗？',
+    answer:
+      '不一定。延迟反映数据包往返耗时（影响网页打开首屏和交互响应），而下载速度取决于链路可用带宽与拥塞控制。此外，部分客户端显示的延迟是 HTTP/TLS 握手测试而非底层 ICMP Ping，不同客户端之间的数字不可直接横向对比。',
+  },
+];
+
+const schemas = [
+  buildWebPageSchema({
+    title: pageTitle,
+    description: pageDesc,
+    url: '/nodes/',
+    datePublished: SITE.sitePublishedAt,
+    dateModified: SITE.dataUpdatedAt,
+  }),
+  buildFaqSchema(nodeFaqs),
+];
+---
+
+<PortalLayout
+  title={pageTitle}
+  description={pageDesc}
+  canonicalPath="/nodes/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '节点知识', url: '/nodes/' },
+  ]}
+  schemas={schemas}
+>
+  <section class="portal-box">
+    <span class="portal-kicker">网络架构与节点科普 · 区分宣传词汇与实测证据</span>
+    <h1>机场节点与网络线路知识中心：IEPL、IPLC、BGP 与协议解析</h1>
+    <p>
+      在阅读网络机场资料时，用户最常遇到 <strong>IEPL、IPLC、BGP 中转、公网直连、VLESS、Shadowsocks（SS）、节点倍率</strong>等技术名词。本栏目从网络通信基础出发解释这些概念的真实技术含义，并列出 34 家品牌档案中关于线路与节点的证据边界。
+    </p>
+  </section>
+
+  <!-- 线路类型对比 -->
+  <section class="portal-box">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>一、常见网络机场线路架构对比（直连 / 中转 / IEPL / IPLC）</h2>
+      <a href="/articles/airport-network-routes/">阅读深度文章 →</a>
+    </div>
+    <div class="table-scroll">
+      <table class="portal-table">
+        <thead>
+          <tr>
+            <th>线路表述</th>
+            <th>技术原理简述</th>
+            <th>主要特点</th>
+            <th>核验注意事项（避坑要点）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>公网直连</strong></td>
+            <td>用户本地宽带直接经过运营商国际公网出口连接海外目标服务器。</td>
+            <td>机房采购成本较低，常规月付单价通常较便宜。</td>
+            <td>晚间国际出口高峰期易受公网拥塞、丢包与运营商跨网策略影响。</td>
+          </tr>
+          <tr>
+            <td><strong>BGP 国内中转</strong></td>
+            <td>先接入国内多线 BGP 入口服务器，再通过跨境链路转发至境外落地节点。</td>
+            <td>改善电信、联通、移动三网接入入口时的跨网绕路问题。</td>
+            <td>BGP 是路由协议而非跨境物理专线，不能把「BGP」直接等同于内网专线。</td>
+          </tr>
+          <tr>
+            <td><strong>IPLC 国际专线</strong></td>
+            <td>端到端国际私有租用电路，通常用于点对点跨境内网互联（如深港、沪日）。</td>
+            <td>绕开公网国际出口拥塞点，理论路径短、抖动较低。</td>
+            <td>单兆带宽成本高；零售套餐为共享带宽池，宣传名称不等同于独享 SLA 保证。</td>
+          </tr>
+          <tr>
+            <td><strong>IEPL 以太网专线</strong></td>
+            <td>基于运营商传输网的以太网专线，在二层/内网通道传输跨境流量。</td>
+            <td>协议开销小、转发效率高，常见于中高端套餐标注。</td>
+            <td>无法仅凭套餐标题确认后台物理路由，部分高专线档位可能设置 1.5x–3x 流量倍率。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 节点地区与协议 -->
+  <section class="portal-box">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>二、常见节点地区特点与主流传输协议</h2>
+    </div>
+    <h3>2.1 五大常见节点地区延迟与用途参考</h3>
+    <div class="grid-2">
+      <div class="portal-card">
+        <div>
+          <h4 class="card-title">香港 / 台湾节点（近程低延迟区）</h4>
+          <p class="text-muted" style="margin-top: 6px;">
+            物理距离最近，华南地区连接香港常见历史延迟约 20–65ms，适合日常网页检索、即时通讯与低延迟交互；但部分人工智能平台对香港出口 IP 存在服务区域限制。
+          </p>
+        </div>
+      </div>
+      <div class="portal-card">
+        <div>
+          <h4 class="card-title">日本 / 新加坡节点（亚太均衡区）</h4>
+          <p class="text-muted" style="margin-top: 6px;">
+            兼顾亚太海底光缆带宽与较广的海外平台区域支持，常见历史延迟约 45–110ms（视国内入口是上海还是广州而异），常用于开发工具、流媒体与日常办公。
+          </p>
+        </div>
+      </div>
+      <div class="portal-card">
+        <div>
+          <h4 class="card-title">美国节点（北美核心服务区）</h4>
+          <p class="text-muted" style="margin-top: 6px;">
+            跨越太平洋物理距离远，光速传播决定了单程往返延迟通常在 150–230ms 之间。适合对北美原生区域有明确需求的开发、文献与美区服务访问。
+          </p>
+        </div>
+      </div>
+      <div class="portal-card">
+        <div>
+          <h4 class="card-title">欧洲 / 南美 / 东南亚小众节点</h4>
+          <p class="text-muted" style="margin-top: 6px;">
+            如英国、德国、马来西亚、土耳其等。注意节点名称写某国不代表出口 IP 在所有平台都被识别为该国原生住宅 IP，购买前切勿盲目假设特殊区域功能。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-top: 20px;">2.2 传输协议区别（Shadowsocks / VLESS / Trojan / VMess）</h3>
+    <p>
+      <strong>线路（怎么走）</strong>与<strong>协议（怎么封装数据）</strong>是两个完全独立的维度。Shadowsocks（SS，含 AEAD 2022 改进加密）结构轻量、客户端支持最广；VLESS 与 Trojan 侧重与 TLS 握手特征结合；但同一品牌的不同套餐可能采用不同协议，且客户端版本过旧会导致订阅解析为空。排查方法详见 <a href="/guide/clients/">《客户端选择与兼容指南》</a>。
+    </p>
+  </section>
+
+  <!-- 34 家线路与节点证据总表 -->
+  <section class="portal-box">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>三、34 家品牌线路、协议与节点资料证据核验总表</h2>
+      <span class="tag">区分公开宣传与历史记录</span>
+    </div>
+    <p class="text-muted" style="margin-bottom: 12px;">
+      下表严格提取自 34 份原始 MD 档案：凡未取得独立面板截图或实测日志的项目均如实标注边界，不将品牌自述包装为本站实测认证。
+    </p>
+    <div class="table-scroll">
+      <table class="portal-table">
+        <thead>
+          <tr>
+            <th>归档号</th>
+            <th>品牌</th>
+            <th>档案提及线路表述</th>
+            <th>档案提及协议线索</th>
+            <th>历史测速/节点表记录</th>
+            <th>详情核查</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            airports.map((b) => (
+              <tr>
+                <td>#{b.orderCode}</td>
+                <td><a href={b.url}><strong>{b.brandName}</strong></a></td>
+                <td>
+                  {b.highlights.routeMentions.length > 0
+                    ? b.highlights.routeMentions.join('、')
+                    : '未取得明确物理专线证据（见档案说明）'}
+                </td>
+                <td>
+                  {b.highlights.protocolMentions.length > 0
+                    ? b.highlights.protocolMentions.join(' / ')
+                    : '以账户实际下发配置为准'}
+                </td>
+                <td>
+                  {b.hasHistoricalSpeedTable
+                    ? '含指定日期公开测速与节点地区截图记录（非本轮实测）'
+                    : '无独立归属测速样本（建议月付自测）'}
+                </td>
+                <td><a href={`${b.url}#network-nodes-speed`}>查看第08–13章</a></td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 相关深度教程入口 -->
+  <section class="portal-box">
+    <div class="portal-section-head">
+      <h2>四、节点测速与延迟评估配套指南</h2>
+    </div>
+    <div class="grid-3">
+      <div class="portal-card">
+        <h3 class="card-title"><a href="/guide/node-latency/">机场节点延迟怎么看</a></h3>
+        <p class="text-muted">区分 ICMP Ping、TCP 握手与 HTTP URL Test 延迟，理解满载延迟（Bufferbloat）对视频会议的影响。</p>
+      </div>
+      <div class="portal-card">
+        <h3 class="card-title"><a href="/guide/speed-test/">机场测速方法标准流程</a></h3>
+        <p class="text-muted">如何记录 Mbps 与 MB/s 换算、测速消耗多少套餐流量，以及如何避免单次峰值误判。</p>
+      </div>
+      <div class="portal-card">
+        <h3 class="card-title"><a href="/guide/peak-hours/">晚高峰稳定性如何评估</a></h3>
+        <p class="text-muted">建立早、中、晚（20:00–23:00）、深夜四时段同口径对比记录表的方法。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="portal-box">
+    <div class="portal-section-head portal-section-head-crimson">
+      <h2>五、节点与线路常见问题</h2>
+    </div>
+    <div class="faq-list">
+      {
+        nodeFaqs.map((f) => (
+          <div class="faq-item">
+            <div class="faq-q">问：{f.question}</div>
+            <div class="faq-a">答：{f.answer}</div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</PortalLayout>

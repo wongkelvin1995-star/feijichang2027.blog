@@ -1,0 +1,89 @@
+---
+import airports from '../data/airports.json';
+
+const quickBrands = airports.slice(0, 12);
+---
+
+<aside class="sidebar-col" aria-label="门户侧边栏导航与资料索引">
+  <section class="sidebar-widget">
+    <h3>套餐价格与周期对比入口</h3>
+    <p class="text-muted" style="margin-bottom: 12px;">
+      统一按整期实付、每月刷新额度与一次性总量包分列核对，支持按月付、季付、半年付、年付筛选全部 34 家历史报价记录。
+    </p>
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+      <a href="/compare/" class="btn btn-primary">进入 34 家套餐对比总表</a>
+      <a href="/recommend/" class="btn btn-outline">查看按需求分类推荐</a>
+    </div>
+  </section>
+
+  <section class="sidebar-widget">
+    <h3>核心推荐榜 TOP 12</h3>
+    <div class="sidebar-brand-grid">
+      {
+        quickBrands.map((b) => (
+          <a href={b.url} class="sidebar-brand-link">
+            {b.orderCode} {b.brandId === 'flyv' ? 'FLYV（飞V）' : b.brandName}
+          </a>
+        ))
+      }
+    </div>
+    <div style="margin-top: 10px; font-size: 0.875rem;">
+      <a href="/brands/">查看全部 34 家品牌目录 →</a>
+    </div>
+  </section>
+
+  <section class="sidebar-widget">
+    <h3>热门知识文章与指南</h3>
+    <ul class="sidebar-list">
+      <li><a href="/articles/2027-airport-guide/">2027机场推荐指南：选择网络机场需要关注哪些方面</a></li>
+      <li><a href="/articles/airport-plan-pricing/">机场套餐价格怎么看：月付、季付、年付的区别</a></li>
+      <li><a href="/articles/annual-price-calculation/">机场年付折月价格计算：整期价格与实际付款金额</a></li>
+      <li><a href="/articles/airport-network-routes/">机场线路是什么：IEPL、IPLC、BGP 等概念解释</a></li>
+      <li><a href="/articles/airport-buying-checklist/">机场购买前检查清单：套餐、退款与服务条款</a></li>
+      <li><a href="/guide/what-is-airport/">新手必读：网络机场是什么？基础运作方式说明</a></li>
+      <li><a href="/guide/troubleshooting/">常见故障：机场连接失败与无法上网排查步骤</a></li>
+    </ul>
+  </section>
+
+  <section class="sidebar-widget">
+    <h3>最新资料动态</h3>
+    <ul class="sidebar-list">
+      <li>
+        <strong>2026-12-01：</strong>新增 10 大类别深度原创文章至 22 篇，上线文章目录与 24 家优惠码一键复制表。
+      </li>
+      <li>
+        <strong>2026-12-01：</strong>首页上线九大核心机场 3×3 推荐专区，同步 TOP 01–12 编辑推荐序列。
+      </li>
+      <li>
+        <strong>2026-11-30：</strong>收录灵动云 2026-11-29 官方客户端 60 节点历史延迟与联通测速档案。
+      </li>
+      <li>
+        <strong>2026-11-28：</strong>完成 34 家机场 36 章节母档核对，统一标注价格历史参考与未试券状态。
+      </li>
+    </ul>
+    <div style="margin-top: 8px; font-size: 0.875rem;">
+      <a href="/updates/">查看完整更新与异常记录 →</a>
+    </div>
+  </section>
+
+  <section class="sidebar-widget">
+    <h3>常见选购疑问</h3>
+    <ul class="sidebar-list">
+      <li>
+        <strong>01–12 排序代表实测名次吗？</strong>
+        <div class="text-muted">不代表。01–12 为本站编辑推荐顺序（13–34 为资料库归档顺序），非统一实测性能名次。</div>
+      </li>
+      <li>
+        <strong>折合月均能按单月买吗？</strong>
+        <div class="text-muted">不能。年付折月仅为除法核算值，下单需支付整期金额。</div>
+      </li>
+      <li>
+        <strong>历史优惠码一定可用吗？</strong>
+        <div class="text-muted">不一定。未实际试券的券码均标明「未试券」，以结算页为准。</div>
+      </li>
+    </ul>
+    <div style="margin-top: 8px; font-size: 0.875rem;">
+      <a href="/risk/">阅读购买风险与避坑专区 →</a>
+    </div>
+  </section>
+</aside>

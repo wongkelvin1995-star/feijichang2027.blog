@@ -1,0 +1,96 @@
+---
+import { SITE, MAIN_NAV } from '../lib/site';
+
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = '/' } = Astro.props;
+
+function isActive(href: string, path: string): boolean {
+  if (href === '/') return path === '/';
+  return path.startsWith(href);
+}
+---
+
+<div class="site-notice-bar" role="region" aria-label="站点资料更新说明">
+  <div class="portal-container site-notice-inner">
+    <div>
+      <span class="notice-badge">2027 年度档案</span>
+      <span>
+        已归档 34 家网络代理订阅品牌（「网络机场」，非民航交通机场）全维度历史资料 · 档案基准日期：{SITE.dataUpdatedAt}
+      </span>
+    </div>
+    <div>
+      <a href="/updates/">查看资料更新日志</a>
+      <span aria-hidden="true"> · </span>
+      <a href="/about/#disclosure">推广与证据规则说明</a>
+    </div>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="portal-container">
+    <div class="masthead-row">
+      <a href="/" class="brand-logo" aria-label="飞机场 2027 首页">
+        <span class="brand-logo-mark">飞机场</span>
+        <span class="brand-logo-title">飞机场 · 2027</span>
+        <span class="brand-logo-sub">网络机场品牌资料库与选购门户</span>
+      </a>
+
+      <button
+        type="button"
+        class="mobile-menu-toggle"
+        id="mobile-nav-btn"
+        aria-expanded="false"
+        aria-controls="mobile-nav-panel"
+      >
+        <span>栏目导航</span>
+        <span aria-hidden="true">☰</span>
+      </button>
+    </div>
+
+    <nav class="nav-desktop" aria-label="主导航">
+      {
+        MAIN_NAV.map((item) => (
+          <a
+            href={item.href}
+            class:list={['nav-link', { 'is-active': isActive(item.href, currentPath) }]}
+            aria-current={isActive(item.href, currentPath) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <nav class="nav-mobile-panel" id="mobile-nav-panel" aria-label="移动端主导航">
+      <div class="nav-mobile-grid">
+        {
+          MAIN_NAV.map((item) => (
+            <a
+              href={item.href}
+              class:list={['nav-link', { 'is-active': isActive(item.href, currentPath) }]}
+              aria-current={isActive(item.href, currentPath) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script is:inline>
+  (function () {
+    var btn = document.getElementById('mobile-nav-btn');
+    var panel = document.getElementById('mobile-nav-panel');
+    if (btn && panel) {
+      btn.addEventListener('click', function () {
+        var open = panel.classList.toggle('is-open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
+  })();
+</script>
